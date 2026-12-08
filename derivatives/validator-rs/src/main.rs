@@ -10,6 +10,9 @@ use obl_validator::validate_context_free;
 
 fn hex_decode(s: &str) -> Result<Vec<u8>, String> {
     let s = s.trim();
+    if !s.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return Err("invalid hex digit".into());
+    }
     if s.len() % 2 != 0 {
         return Err("odd-length hex".into());
     }
@@ -51,6 +54,23 @@ fn main() {
         Err(e) => {
             eprintln!("INVALID: {e}");
             std::process::exit(1);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::hex_decode;
+
+    #[test]
+    fn hex_decode_accepts_mixed_case_and_surrounding_whitespace() {
+        assert_eq!(hex_decode(" 0aFf\n").unwrap(), vec![0x0a, 0xff]);
+    }
+
+    #[test]
+    fn hex_decode_rejects_non_hex_and_odd_lengths() {
+        for input in ["0é0", "gg", "f"] {
+            assert!(hex_decode(input).is_err());
         }
     }
 }
