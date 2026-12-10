@@ -8,12 +8,13 @@ Two modes:
 
 import json
 import os
+from pathlib import Path
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jan09b as V
 
-VEC = "/home/claude/genesis/derivatives/vectors"
+VEC = Path(__file__).resolve().parents[3] / "derivatives" / "vectors"
 PB = V.Params(V.JAN09B)
 P1 = V.Params(V.JAN09)
 
@@ -25,7 +26,7 @@ def record(suite, mode, label, ok, detail=""):
 
 
 def load(name):
-    with open(os.path.join(VEC, name)) as f:
+    with (VEC / name).open(encoding="utf-8") as f:
         return json.load(f)
 
 
