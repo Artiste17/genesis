@@ -26,8 +26,17 @@ def check_block_details() -> bool:
         chain = run_corpus.V.Chain(params, pow_limit_nbits=pow_limit, genesis_hash=genesis_hash)
         for vector in corpus["vectors"]:
             block = run_corpus.V.Block.from_hex(vector["block_hex"])
-            _, stage, reason = chain.process_block(block, now=vector.get("now"))
             label = vector["label"]
+            try:
+                _, stage, reason = chain.process_block(block, now=vector.get("now"))
+            except Exception as error:
+                print(
+                    f"Unexpected ERROR: blocks / {mode} / {label}: {error!r}",
+                    file=sys.stderr,
+                )
+                matches = False
+                continue
+
             expected_reason = vector["reason"]
 
             # The corpus records the caller's error for this vector.
