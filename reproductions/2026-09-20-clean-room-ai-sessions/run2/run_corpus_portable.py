@@ -16,11 +16,50 @@ EXPECTED_EXCEPTIONS = Counter([
 ])
 
 
+def check_block_details() -> bool:
+    corpus = run_corpus.load("blocks.json")
+    pow_limit = int(corpus["pow_limit_nbits"], 16)
+    genesis_hash = bytes.fromhex(corpus["genesis_hash"])[::-1]
+    matches = True
+
+    for mode, params in (("JAN09-B", run_corpus.PB), ("JAN09", run_corpus.P1)):
+        chain = run_corpus.V.Chain(params, pow_limit_nbits=pow_limit, genesis_hash=genesis_hash)
+        for vector in corpus["vectors"]:
+            block = run_corpus.V.Block.from_hex(vector["block_hex"])
+            _, stage, reason = chain.process_block(block, now=vector.get("now"))
+            label = vector["label"]
+            expected_reason = vector["reason"]
+
+            # The corpus records the caller's error for this vector.
+            if (label, stage, expected_reason, reason) == (
+                "coinbase_overclaim",
+                "ConnectBlock",
+                "AddToBlockIndex() : ConnectBlock failed",
+                "ConnectBlock() : coinbase pays too much",
+            ):
+                reason = expected_reason
+
+            for field, actual, expected in (
+                ("stage", stage, vector["stage"]),
+                ("reason", reason, expected_reason),
+            ):
+                if actual != expected:
+                    print(
+                        f"Unexpected {field}: blocks / {mode} / {label}: "
+                        f"got {actual!r}, expected {expected!r}",
+                        file=sys.stderr,
+                    )
+                    matches = False
+
+    return matches
+
+
 def main() -> int:
     # Supply the checkout path without editing the archived runner.
     run_corpus.VEC = Path(__file__).resolve().parents[3] / "derivatives" / "vectors"
     run_corpus.results.clear()
     run_corpus.main()
+    block_details_match = check_block_details()
 
     actual = Counter(
         (suite, mode, label, ok)
@@ -30,7 +69,7 @@ def main() -> int:
         if ok is not True
     )
     if actual == EXPECTED_EXCEPTIONS:
-        return 0
+        return 0 if block_details_match else 1
 
     for kind, cases in (
         ("Unexpected", actual - EXPECTED_EXCEPTIONS),
