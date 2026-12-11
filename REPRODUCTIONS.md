@@ -132,7 +132,7 @@ fixed there first, on the same day:
 the overall review (`REVIEW-overall-1.md`),
 with the validators the clean-room sessions wrote (`run1-cleanroom_jan09b_validator.py`; `run2/jan09b.py`,
 `run_corpus.py`, `selftest.py`) and the pair census the reviews prompted (`docs/bitcoin-git-history-pairs.tsv`),
-digests in `SHA256SUMS`. `run2/run_corpus_portable.py` was added on 10 December 2026 (pull request #3): it runs the archived `run_corpus.py` unchanged, with the vectors folder taken from the checkout, so the replay runs from any clone. It is not part of the record and is not in `SHA256SUMS`. The twelve reads of the outreach drafts (20 September) are held with the drafts, which are unpublished, and are
+digests in `SHA256SUMS`. `run2/run_corpus_portable.py` was added on 10 December 2026 (pull request #3): it runs the archived `run_corpus.py` unchanged, with the vectors folder taken from the checkout, so the replay runs from any clone; since 11 December 2026 (pull request #4) it exits with status 1 if the replay shows any difference or unresolved vector other than the five the record reports. It is not part of the record and is not in `SHA256SUMS`. The twelve reads of the outreach drafts (20 September) are held with the drafts, which are unpublished, and are
 filed here once the drafts are posted. The review files carry each session's findings tables and its closing objections as
 received and unedited, since those are the record my summary rows above are audited against; each session's
 method-and-scope preamble, and review 2's paragraph enumerating what it verified as already correct, are held in
