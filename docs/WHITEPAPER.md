@@ -63,7 +63,7 @@ statement here can be checked against the judgment alone. Until 14 September 202
 court-record version's hashes and three sentences of its text from an expert appendix; that material was
 removed.
 
-*Corrected 21 Nov 2026.* This section previously said that the witness statements the judgment refers to were not published by the court or the parties, and the January 2009 version's date was listed as unpublished. COPA published Mr Bohm's witness statement, which gives that version's download date and the creation date in its metadata (¶19; [archived copy](https://web.archive.org/web/20240519201158/https://bitcoindefense.org/wp-content/uploads/2024/03/Witness-Statement-of-Nicholas-Bohm.pdf)).
+*Corrected 20 Nov 2026.* This section previously said that the witness statements the judgment refers to were not published by the court or the parties, and the January 2009 version's date was listed as unpublished. COPA published Mr Bohm's witness statement, which gives that version's download date and the creation date in its metadata (¶19; [archived copy](https://web.archive.org/web/20240519201158/https://bitcoindefense.org/wp-content/uploads/2024/03/Witness-Statement-of-Nicholas-Bohm.pdf)).
 
 ---
 

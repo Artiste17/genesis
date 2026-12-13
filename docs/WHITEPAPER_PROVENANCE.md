@@ -363,7 +363,7 @@ that each statement here can be checked against the judgment alone. Until 14 Sep
 section quoted an expert report and a witness statement for the version's exhibit references, download
 time and creation date; that material was removed.
 
-*Corrected 21 Nov 2026.* This paragraph previously said that the witness statements the judgment refers
+*Corrected 20 Nov 2026.* This paragraph previously said that the witness statements the judgment refers
 to were not published by the court or the parties, and the table above said the January 2009 version's
 date was not public. The expert report and the witness statement this section quoted before
 14 September 2026 are among those COPA published; Mr Bohm's statement gives the version's download date
