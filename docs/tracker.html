@@ -219,7 +219,7 @@ const RECON = {                                  // the lab's own chains: Bitcoi
   // Runs the January 2009 client itself rather than modelling it, so crypto_lib and consensus_db are the
   // real OpenSSL and Berkeley DB it links, not null. Its consensus code is unmodified: the release
   // changes only the genesis and the network identity, neither of which is an axis here.
-  "Bitcoin (Aug 2026)":{monetary:"jan 1e8/50/210k/10m", pow_algo:"sha256d-compact",
+  "Bitcoin (2026)":{monetary:"jan 1e8/50/210k/10m", pow_algo:"sha256d-compact",
     script_vocabulary:"full", value_bounds:"none", block_size:"no-cap", script_limits:"none",
     sig_encoding:"lenient", crypto_lib:"openssl", consensus_db:"bdb", witness:"inline",
     sig_scheme:"ecdsa"},
@@ -236,7 +236,7 @@ const CHAINS = {
   BSV:{born:"2018-11-15",forked_from:"BCH"}, XEC:{born:"2020-11-15",forked_from:"BCH"}
 };
 const SINCE = {whitepaper:"2008-10-31", nov08:"2008-11-15", "JAN09":"2009-01-03",
-  "Bitcoin (Aug 2026)":"2026-08-03", "NOV08-X":"2026-07-26", "JAN09-X":"2026-07-26",
+  "Bitcoin (2026)":"2026-08-03", "NOV08-X":"2026-07-26", "JAN09-X":"2026-07-26",
   BTC:"2009-01-03", BCH:"2017-08-01", BSV:"2018-11-15", XEC:"2020-11-15"};
 const EVENTS = [
   ["2010-08-01","BTC","script_vocabulary","disabled-subset"], ["2010-08-01","BTC","value_bounds","moneyrange"],

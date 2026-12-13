@@ -58,10 +58,10 @@
 </style>
 
 <div class="wrap">
-  <p class="eyebrow"><a href="/" title="Home — Original Bitcoin Laboratory">◆ Original Bitcoin Laboratory</a> · live</p>
+  <p class="eyebrow"><a href="/" title="Home — Original Bitcoin Laboratory">◆ Original Bitcoin Laboratory</a> · status</p>
   <h1>Network status</h1>
   <p class="lede">Proof of life for the three experimental chains — none of them the 2009 Bitcoin network, none of them money — <b>anchor uptime</b> and <b>tip
-    height</b> — measured over each chain's own peer‑to‑peer protocol. <b>Not money.</b></p>
+    height</b> — measured over each chain's own peer‑to‑peer protocol.</p>
   <div class="bar">
     <span id="updated">loading…</span>
     <a href="explorer.html">block explorer →</a>
@@ -77,7 +77,7 @@
     node wire (magic + checksum framing), does the <span class="mono">version</span> handshake, and
     walks <span class="mono">getblocks</span> to the tip — the same protocol any node speaks. No
     authority is involved; what lasts is the reproducible genesis, not this page. A chain
-    reads <b>offline</b> only if no anchor answered the probe. <b>Not money.</b></p>
+    reads <b>offline</b> only if no anchor answered the probe.</p>
   <div class="tags"><span>experimental</span><span>heights are on easy difficulty</span><span>not money</span></div>
 </div>
 
@@ -128,7 +128,7 @@ fetch(SRC, {cache:"no-store"}).then(r => { if(!r.ok) throw new Error(r.status); 
       `<div class="card"><div class="k">no data</div><h2>Status feed not available yet</h2>
        <p style="color:var(--ink-dim);font-size:13.5px;margin:0">The scheduled probe hasn't published
        <span class="mono">status.json</span> yet (or the run is pending). Meanwhile, any node you run
-       shows its own <span class="mono">getinfo</span>. Not money.</p></div>`;
+       shows its own <span class="mono">getinfo</span>.</p></div>`;
   });
 </script>
 

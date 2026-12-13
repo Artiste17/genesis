@@ -87,7 +87,7 @@
     <a href="original.html" data-goatcounter-click="open-original"
     style="color:var(--focus);text-decoration:none;border-bottom:1px solid var(--line-strong)">The original release, v0.1.3 →</a></p>
   <p class="lede" style="margin-top:14px"><a href="bitcoin.html"
-    style="color:var(--focus);text-decoration:none;border-bottom:1px solid var(--line-strong)"><b>Bitcoin (2026)</b></a> — experimental, not money —
+    style="color:var(--focus);text-decoration:none;border-bottom:1px solid var(--line-strong)"><b>Bitcoin</b></a> — experimental, not money —
     runs that same January 2009 client on a genesis of its own — its own network, its own signed release,
     and a chain mined intermittently<span id="hero-h"></span>; the current tip is on the status feed. It is <b>not</b> a reconstruction and not interoperable with the two
     above. It is the one with a live network and a released client; the two reconstructions above are
@@ -253,54 +253,10 @@
     <a href="parthod0x-signing-key.asc" style="color:var(--focus)">the laboratory release key</a> — fingerprint
     <code style="font-family:var(--mono);font-size:.85em">B128 526A F85A E4A8 F22B 949F B014 5F74 B78C F1DA</code>.
     <a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/docs/VERIFY_RELEASES.md" style="color:var(--focus)">How to verify →</a></p>
-  <p class="note"><b>Post-quantum signing, measured.</b> What a quantum-resistant signature would
-    actually cost a 2009-shaped chain — signature and key sizes cross-checked against FIPS 204/205,
-    sign and verify timed both per process and in-process, and the transaction arithmetic
-    that follows. <b>Verification takes 0.1 to 0.9&nbsp;ms in-process for every post-quantum scheme; size is the constraint</b> — a transaction grows 19× to 86×.
-    Reproducible in one command, and it takes no position on whether Bitcoin should change anything.
-    <a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/docs/PQ-SIGNATURE-COST.md" style="color:var(--focus)">The measurement →</a></p>
-  <p class="note"><b>And what that costs a base layer: the second half, computed.</b> At the measured sizes a block at v0.1's own
-    32&nbsp;MiB ceiling settles 281,000 to 1,270,000 one-input spends a day against 24 million under ECDSA, and a block at the 2010 1&nbsp;MB rule
-    8,000 to 38,000 against 720,000; a hundred million outputs need 79 to 356 days of full blocks to each move once at 32&nbsp;MiB and seven to thirty-three years at 1&nbsp;MB. The spend that migrates an exposed key is signed under the
-    old scheme, so no second layer can make it. Populations are parameters; the script carries the measured sizes as constants.
-    <a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/docs/PQ-SETTLEMENT-CAPACITY.md" style="color:var(--focus)">The derivation →</a></p>
-  <p class="note"><b>Bitcoin's script limits were retrofitted, and here are the dates.</b> The caps on
-    pushed-element size, script size, stack depth and numeric operands are commonly taken to be part of
-    the original design. <b>None of the four is in the January 2009 release.</b> All four arrive on
-    29 July 2010 in a commit whose message describes a makefile change, and the element cap is tightened
-    5,000&nbsp;→&nbsp;520 seventeen days later under the message &ldquo;misc changes&rdquo;. Every commit in the
-    window was fetched and tested individually; the genesis interpreter was compiled and executed rather
-    than read. It claims no priority — the commits are public — only the dating, the method, and the artifacts.
-    <a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/docs/SCRIPT-LIMITS-RETROFITTED.md" style="color:var(--focus)">The note →</a></p>
-  <p class="note"><b>The 1 MB block-size limit was retrofitted in two steps.</b> The constant
-    <code>MAX_BLOCK_SIZE = 1000000</code> was defined on 15 July 2010 in a commit about OpenSSL linkage and a tray icon,
-    and only the miner honoured it. It became a rule of block validity on 7 September 2010, activating at block 79,401,
-    in a commit whose message reads &ldquo;cleanup&rdquo;. The January 2009 release already rejected blocks over 32&nbsp;MiB.
-    Every line is a fetched commit; the note claims no priority and takes no position on any block size.
-    <a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/docs/MAX-BLOCK-SIZE-RETROFITTED.md" style="color:var(--focus)">The note →</a></p>
-  <p class="note"><b>Every consensus rule Bitcoin acquired after January 2009, dated to its commit.</b> The retrofit
-    atlas gives each rule its origin commit, the commit message verbatim, the lines the diff adds and removes, and whether
-    the message describes the change: for 6 of the 13 rules with a commit it does not. Time-based locks arrived on
-    29 October 2009; cumulative-work chain selection on 25 July 2010 under a message about JSON-RPC authentication;
-    two rules were consensus before anyone wrote them, a database's lock table (the March 2013 fork) and OpenSSL's
-    signature parser (BIP 66). One constitution row each, with the executed witness or the word <i>open</i>.
-    <a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/docs/CONSENSUS-ATLAS.md" style="color:var(--focus)">The atlas →</a></p>
-  <p class="note"><b>Two essays from the record.</b> In December 2010 the account that authored Bitcoin argued, in seven
-    dated posts, against piling other systems into its chain and for separate chains sharing proof-of-work: the layering
-    principle in its author's words, quoted verbatim.
-    <a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/docs/BITDNS-AND-LAYERING.md" style="color:var(--focus)">BitDNS and layering →</a>
-    And the vocabulary round trip: fifteen opcodes the January 2009 interpreter executes natively were disabled on 15 August 2010
-    under &ldquo;misc changes&rdquo;; a December 2023 paper verifies any computable function on Bitcoin without a rule change, from
-    hashlocks, timelocks and Taproot trees, at a cost it states plainly.
-    <a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/docs/VOCABULARY-ROUND-TRIP.md" style="color:var(--focus)">The round trip →</a></p>
-  <p class="note"><b>Three policies the origin shipped, and what 2010 did to them, executed.</b> The January client replaces a
-    held transaction with a newer version of itself (same inputs, higher sequence number); that was disabled on 19 August 2010 under
-    a message about block-index checking. It names no block but the genesis; hard-coded checkpoints arrived on 17 July 2010 under
-    &ldquo;security safeguards&rdquo;, five by 15 August. Its one fee rule applied only when building and sending; relay began
-    refusing under-paid transactions on 12 December 2010. Each ported line for line, side by side. And the 15 August 2010 overflow
-    incident, dated to the minute from the commits, the author's posts and the chain's own timestamps.
-    <a href="https://github.com/original-bitcoin-laboratory/genesis/tree/main/derivatives/origin_policy" style="color:var(--focus)">The ports →</a>
-    <a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/docs/INCIDENT-2010-08-15.md" style="color:var(--focus)">The incident →</a></p>
+  <p class="note"><b>Findings.</b> Post-quantum signing measured, its cost to a base layer computed, the script and
+    block-size limits dated, every consensus rule since January 2009 dated to its commit, two essays and three policies
+    from the record: <a href="docs.html#findings" style="color:var(--focus)">findings in brief →</a></p>
+
   <p class="note"><b>Related research</b> (a separate project). <a href="https://satoshioncha.in" style="color:var(--focus)">satoshi‑onchain</a>
     — a reproducible verifier + Patoshi classifier for the <i>original Satoshi's on‑chain footprint</i>
     (the genesis block, the ~1.1M‑BTC Patoshi mining pattern, the block‑170 spend) —

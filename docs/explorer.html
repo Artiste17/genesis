@@ -55,11 +55,10 @@
 </style>
 
 <div class="wrap">
-  <p class="eyebrow"><a href="/" title="Home — Original Bitcoin Laboratory">◆ Original Bitcoin Laboratory</a> · live</p>
+  <p class="eyebrow"><a href="/" title="Home — Original Bitcoin Laboratory">◆ Original Bitcoin Laboratory</a> · explorer</p>
   <h1>Block explorer</h1>
   <p class="lede">The most recent blocks on each experimental chain (Bitcoin (2026) and the two reconstructions, none of them the 2009 network) — <b>height</b>, <b>hash</b>,
-    <b>time</b>, and <b>tx count</b> — read straight off the anchors over the peer‑to‑peer protocol.
-    <b>Not money.</b></p>
+    <b>time</b>, and <b>tx count</b> — read straight off the anchors over the peer‑to‑peer protocol.</p>
   <div class="bar">
     <span id="updated">loading…</span>
     <a href="status.html">← network status</a>
@@ -71,7 +70,7 @@
   <p class="note"><b>What you're seeing.</b> A scheduled probe walks each chain to its tip and fetches
     the latest block headers. Coinbases are bare P2PK (uncompressed <span class="hash">04…</span> keys
     + OP_CHECKSIG) — the earliest Bitcoin payment form. This is a recent‑blocks view, not a full
-    index; run a node for the complete, independently‑validated chain. <b>Not money.</b></p>
+    index; run a node for the complete, independently‑validated chain.</p>
   <div class="tags"><span>experimental</span><span>recent blocks only</span><span>not money</span></div>
 </div>
 
@@ -121,7 +120,7 @@ fetch(SRC, {cache:"no-store"}).then(r => { if(!r.ok) throw new Error(r.status); 
     document.getElementById("chains").innerHTML =
       `<section><p style="color:var(--ink-dim);font-size:13.5px">The block feed
        (<span style="font-family:var(--mono)">status.json</span>) isn't published yet, or the scheduled
-       run is pending. Run a node to browse the full validated chain. Not money.</p></section>`;
+       run is pending. Run a node to browse the full validated chain.</p></section>`;
   });
 </script>
 
