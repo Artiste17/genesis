@@ -23,6 +23,9 @@ Two bases, the same nine substitutions:
                    checked against ../bitcoin-v013/SOURCE-v0.1.3.sha256 first, exact set, so the tool that
                    extracted the archive cannot change the result.
 
+Both write the same bytes on every operating system: edited files keep the 2009 CRLF line endings,
+and the patch is written with CRLF.
+
 Not money. Experimental.
 """
 import sys, shutil, hashlib, difflib
@@ -152,22 +155,18 @@ def main(check_only):
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(SRC, OUT)
-    if PINS is None:
-        # The genesis-source tree, written exactly as it always has been (text mode, so the line
-        # endings follow the composing machine). Its bytes are pinned by a signed manifest.
-        for name, text in patched.items():
-            (OUT / name).write_text(text, encoding="utf-8", errors="surrogateescape")
-        PATCH.write_text("".join(diffs), encoding="utf-8")
-    else:
-        # The same bytes on every machine: each edited file keeps the line endings it has in the
-        # 2009 archive (CRLF), so only the substituted text differs; the patch is written with LF.
-        for name, text in patched.items():
-            raw = (SRC / name).read_bytes()
-            eol = "\r\n" if b"\r\n" in raw else "\n"
-            if originals[name].replace("\n", eol).encode("utf-8", "surrogateescape") != raw:
-                sys.exit(f"REFUSING: {name} has mixed line endings; cannot keep them exactly")
-            (OUT / name).write_bytes(text.replace("\n", eol).encode("utf-8", "surrogateescape"))
-        PATCH.write_bytes("".join(diffs).encode("utf-8"))
+    # The same bytes on every machine. Each edited file keeps the line endings it has in the 2009
+    # archive (CRLF), so only the substituted text differs, and the patch is written with CRLF too.
+    # Until 13 Dec 2026 this wrote in text mode, so the output followed the composing machine: CRLF on
+    # Windows, LF on Linux. The genesis-key manifest pins the Windows bytes (patch 4f63070c...), which
+    # this now produces everywhere; the compiled binary is the same either way.
+    for name, text in patched.items():
+        raw = (SRC / name).read_bytes()
+        eol = "\r\n" if b"\r\n" in raw else "\n"
+        if originals[name].replace("\n", eol).encode("utf-8", "surrogateescape") != raw:
+            sys.exit(f"REFUSING: {name} has mixed line endings; cannot keep them exactly")
+        (OUT / name).write_bytes(text.replace("\n", eol).encode("utf-8", "surrogateescape"))
+    PATCH.write_bytes("".join(diffs).replace("\n", "\r\n").encode("utf-8"))
 
     print(f"\nwrote {OUT}  (the derived tree -- build this)")
     print(f"wrote {PATCH.name}  ({len(diffs)} diff lines -- the entire delta)")

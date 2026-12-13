@@ -23,19 +23,19 @@ The source that built block 0 is in [`../bitcoin/`](../bitcoin/) (the archive di
 bash scripts/fetch-artifacts.sh && python scripts/verify-artifacts.py
 # extract artifacts/v013/bitcoin-0.1.3.rar to extracted/bitcoin-0.1.3/ (unrar, unar or 7-Zip)
 python derivatives/bitcoin/make_chain.py --base v0.1.3
-SRC=$PWD/derivatives/bitcoin-v013/src bash derivatives/build-reconstruction/full_build_wsl.sh
-sha256sum bitcoin-0.1.0-reconstructed.exe     # compare with EXPECTED_SHA256
+SRC=$PWD/derivatives/bitcoin-v013/src OUTDIR=$PWD/out bash derivatives/build-reconstruction/full_build_wsl.sh
+sha256sum out/bitcoin-0.1.0-reconstructed.exe     # compare with EXPECTED_SHA256
 ```
 
 `make_chain.py --base v0.1.3` refuses unless the extracted tree is exactly the 43 pinned files and
 each substitution matches exactly once. It writes the same bytes on every operating system: the
-edited files keep the release's CRLF line endings, and the patch is written with LF.
+edited files keep the release's CRLF line endings, and so does the patch.
 
 ## What was checked before the switch
 
 Recorded in [`r5-findings/2026-12-13-v013-rebase/`](../../r5-findings/2026-12-13-v013-rebase/FINDINGS.md):
 
-- the binary builds byte-identically from two folders;
+- the binary builds byte-identically: four builds, three folders, two compositions;
 - the whole chain to height 1,989 replayed into it, isolated, and every block was accepted and stored
   byte-identically to the v0.1.5 client's run;
 - the conformance corpus agreed on every graded vector: 136/136 scripts, 13/13 signatures, 25/25
