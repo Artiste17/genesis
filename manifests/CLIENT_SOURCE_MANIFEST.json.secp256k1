@@ -1,0 +1,52 @@
+secp256k1 signature by the Bitcoin (2026) genesis key over the SHA-256 of
+CLIENT_SOURCE_MANIFEST.json (schema 2, client v0.1.6 on the Bitcoin v0.1.3 base).
+
+  message signed   328392c82e659960ae1e37f1f96151f6979b59f9bb5edcbe5fdcb8edefd077fc
+                   (the ASCII hex string above, 64 characters -- NOT the raw digest bytes)
+  public key       04c0414cfdcc009830708543b06e43a03570dc1ffa45ddf98657045e594a815eba79
+                   4ca0602e8527d7ba3197e53c0c2f226892212aa99b827e8e2fd95fcea2f834
+  genesis          00000000ad12f3ecd9b14e4276ac98936fb0d658f05dce95ad35d18fceee208a
+
+  r  ab2600a8e548d0e06f465638d64881912a027f062978989f4379e6b74a524507
+  s  77dd1e3a344482aa7cd074d2e254b7d358e03306fcdc9e558c3bd8d5b3f3cfdf
+
+Signing is RFC6979-deterministic, so re-running prove.py with the same challenge reproduces these
+exact values. Low-s normalised. The digest convention is Bitcoin's own: double-SHA256 of the ASCII
+hex challenge.
+
+  reproduce   python verify/build_chain_source_manifest.py --client v013 --check
+              python verify/prove.py check manifests/CLIENT_SOURCE_MANIFEST.json
+
+
+WHAT THIS BINDS
+---------------
+
+The key that mined block 0 has signed a manifest of the source of this chain's client from v0.1.6:
+Bitcoin v0.1.3 with the nine chain-separation substitutions, in derivatives/bitcoin-v013/.
+
+  BY BYTES   src/** (43 files), bitcoin-v0.1.3.patch, SOURCE-v0.1.3.sha256 (the 43 input files of
+             bitcoin-0.1.3.rar) and EXPECTED_SHA256 (the binary a build of src/ produces,
+             3ec69f64ed2251d790ada1c96f60a7d54066daedd5c71850b001f24f8ff41fa7) -- 46 files, 28 of
+             which carry "Copyright (c) 2009 Satoshi Nakamoto" with the MIT/X11 notice intact.
+  BY VALUE   the chain's identity -- magic f00ba726, port 18026, the coinbase headline, the genesis
+             hash, time, nonce, bits and public key -- read out of derivatives/bitcoin/net.py and
+             checked against bitcoin-v0.1.3.patch.
+
+The source that built block 0 is bound separately by CHAIN_SOURCE_MANIFEST.json and its signature
+(manifest 051de993426662608f2bfbcd4281cfbfb98571a4dc4993750e0506e191acc9d1), which this manifest
+names in its "genesis_source" field. That binding is unchanged.
+
+
+WHAT IT DOES NOT DO
+-------------------
+
+  DOES NOT   claim authorship of Satoshi Nakamoto's 2009 code. The copyright line is retained
+             because it is theirs. This signature attests to what the tree contains, not to who
+             wrote it.
+
+  DOES NOT   prove who operates this key, or that any person is any other person. A signature
+             binds keys to bytes, not to a person.
+
+  DOES NOT   assert any right in the name "Bitcoin" or the name "Satoshi Nakamoto", make this
+             chain money, or create any claim on the 2009 chain. No premine, no token, no sale,
+             no price, no offer.

@@ -1,0 +1,302 @@
+{
+ "agent_public_key": "04c0414cfdcc009830708543b06e43a03570dc1ffa45ddf98657045e594a815eba794ca0602e8527d7ba3197e53c0c2f226892212aa99b827e8e2fd95fcea2f834",
+ "base": {
+  "archive": "bitcoin-0.1.3.rar",
+  "bytes": 2127418,
+  "md5": "9a73e0826d5c069091600ca295c6d224",
+  "sha256": "3d73b1a80ce775e0cec7f9476644a6bf9b361e99567fd143807ad1d1c81b1756"
+ },
+ "chain_identity": {
+  "coinbase_message": "The Times 03/Aug/2026 Toll of schooling 'straitjacket'",
+  "genesis_bits": "1d00ffff",
+  "genesis_hash": "00000000ad12f3ecd9b14e4276ac98936fb0d658f05dce95ad35d18fceee208a",
+  "genesis_nonce": 33394338,
+  "genesis_pubkey": "04c0414cfdcc009830708543b06e43a03570dc1ffa45ddf98657045e594a815eba794ca0602e8527d7ba3197e53c0c2f226892212aa99b827e8e2fd95fcea2f834",
+  "genesis_raw_bytes": 270,
+  "genesis_raw_sha256": "1779dd94921aa46b7dd833c1891397a74ca4416381b2b480fd9542d91a7c12a4",
+  "genesis_time": 1785781375,
+  "magic": "f00ba726",
+  "merkle_root": "aaa5bdfd6c4075a646db9975aab8515781c67fdd73b02df1773a4e1e21a38085",
+  "port": 18026
+ },
+ "file_count": 46,
+ "files": [
+  {
+   "path": "EXPECTED_SHA256",
+   "sha256": "3737e3a6408e7e2eab751f6a4b0e6bdfc95715fc0fdb98d9b07e8018d5362af5",
+   "size": 65
+  },
+  {
+   "path": "SOURCE-v0.1.3.sha256",
+   "sha256": "7c7d3d8581b94d9c68dab8331de01246d1cda16486b4a21cad5da67dfcd05bbd",
+   "size": 3498
+  },
+  {
+   "path": "bitcoin-v0.1.3.patch",
+   "sha256": "13fb1d676d8fa481fc7992d0e669bdb286974fb6978771bc714c94b9723c202c",
+   "size": 3452
+  },
+  {
+   "path": "src/base58.h",
+   "sha256": "f74d61273812f0966968f4bdf5e42ff8cc28837f0df463fe09980065e84209eb",
+   "size": 5639
+  },
+  {
+   "path": "src/bignum.h",
+   "sha256": "c946d2678051772a771ec2ba9c33fee64d8c1d0c92b6a791d6637ba673b36fc0",
+   "size": 14096
+  },
+  {
+   "path": "src/db.cpp",
+   "sha256": "d30fa51dedf951e2a36abf7a2096be87c8e0b16bc82fb710de776b754ecd9bf5",
+   "size": 16616
+  },
+  {
+   "path": "src/db.h",
+   "sha256": "6f0abeb8ae108f9823783a71ef214824e9f6ab72e93990bc70838cd55a433eda",
+   "size": 10979
+  },
+  {
+   "path": "src/headers.h",
+   "sha256": "dac61d922a9cdce5f6f6a8acd0e5628721d865ce9bb54ded32b5fa9a7a6e202f",
+   "size": 1639
+  },
+  {
+   "path": "src/irc.cpp",
+   "sha256": "c00c794e098cdcfbaa81bf5b69ff5bef8c3d0bb93c522b2570a1e6c164cfa251",
+   "size": 7177
+  },
+  {
+   "path": "src/irc.h",
+   "sha256": "f3c40402a7809562de6cc659e099ba9ccfee6f119958b7811ba82414edc42e7a",
+   "size": 317
+  },
+  {
+   "path": "src/key.h",
+   "sha256": "f631451db96081b0eeb4ca74d2f9c221de934f1079b166077055f4d0cea63e68",
+   "size": 4639
+  },
+  {
+   "path": "src/license.txt",
+   "sha256": "bf78d9cb6275b70fc0dd8af1248e9fd8cb4327d854a0e39ceb1b2d9993a96220",
+   "size": 1079
+  },
+  {
+   "path": "src/main.cpp",
+   "sha256": "fee386b0195874469bf564e7b7a4abe0f7284196f628598776691e0885cdcbf4",
+   "size": 83041
+  },
+  {
+   "path": "src/main.h",
+   "sha256": "f134c66c90c9ee054573a4f3199a0231b95c9e7a26e1ee45a73748ff4ac3511e",
+   "size": 33212
+  },
+  {
+   "path": "src/makefile",
+   "sha256": "fa2f6c3031eb8625e24aa012fa7c0d6e17c7f61e7b9604d45cde5b7bfdade161",
+   "size": 2693
+  },
+  {
+   "path": "src/makefile.vc",
+   "sha256": "c00a4413d656f958120265590701e0fe2159020e474470726f826f1178d790ed",
+   "size": 2647
+  },
+  {
+   "path": "src/market.cpp",
+   "sha256": "81c15691f9ca4c0a0d66b4a4a95e631caf3f31af26575e5ab49f8db838fa6e39",
+   "size": 6938
+  },
+  {
+   "path": "src/market.h",
+   "sha256": "85aa4b054d749e094e641d41233384c1e7b58c84696b7be145ab53e6c0fbdbc4",
+   "size": 3745
+  },
+  {
+   "path": "src/net.cpp",
+   "sha256": "8fadb290c8ff9245fbbda7e246ea283be14438156e9935894d53a830889568a3",
+   "size": 32774
+  },
+  {
+   "path": "src/net.h",
+   "sha256": "90411114ccc67ceebc33f064f0229ccc0af373fe836853913e54828d3a7a0e88",
+   "size": 21398
+  },
+  {
+   "path": "src/rc/addressbook16.bmp",
+   "sha256": "a8687dc93616ba8d56a44c4edd52e1b6dc93b87b97b8177a65b369b3e9c4f853",
+   "size": 1334
+  },
+  {
+   "path": "src/rc/addressbook16mask.bmp",
+   "sha256": "a22071608f7e38b4b18f69d87123f6d7429710e8ea7b5370f1c86b14193fbf50",
+   "size": 126
+  },
+  {
+   "path": "src/rc/addressbook20.bmp",
+   "sha256": "76fe6679da5c4d9fd763084a19d1d0cf0eb3fb78f8799ba064e912d1ab4b0b10",
+   "size": 1478
+  },
+  {
+   "path": "src/rc/addressbook20mask.bmp",
+   "sha256": "392154912bd31605dee19df89e999db180bfa5a595a668ef097d5d3338fbedc8",
+   "size": 142
+  },
+  {
+   "path": "src/rc/bitcoin.ico",
+   "sha256": "8571889ac8a29b5c2e537f3fb11973295fcffc8f9b348623aa87b3598e869033",
+   "size": 22486
+  },
+  {
+   "path": "src/rc/check.ico",
+   "sha256": "8a1978ca70d9aa80942dac340a212d1e42650c21182e785cca99e586c9ccb620",
+   "size": 766
+  },
+  {
+   "path": "src/rc/send16.bmp",
+   "sha256": "553d3ee80472f791d1da36600f534b702af159f98c54191031847f283f70715e",
+   "size": 1334
+  },
+  {
+   "path": "src/rc/send16mask.bmp",
+   "sha256": "7297c773da79fc0ef61799b3b698274fd4f6d74d3c3a727ad6dff41358968191",
+   "size": 126
+  },
+  {
+   "path": "src/rc/send16masknoshadow.bmp",
+   "sha256": "08c7efff95fc90a198dd190e50761281cbfab42e17f064b7146d952d94601749",
+   "size": 126
+  },
+  {
+   "path": "src/rc/send20.bmp",
+   "sha256": "b4959ca84a316e494e2d5b61f406e54344249ace24b854e90f34d5deaccf61c3",
+   "size": 1478
+  },
+  {
+   "path": "src/rc/send20mask.bmp",
+   "sha256": "efb5d66bb902a281406d3b5cc4092008dbdcb5c77b298c06b3ef79e8bfa16160",
+   "size": 142
+  },
+  {
+   "path": "src/readme.txt",
+   "sha256": "dc0b70534e186d74e268c5fc21c050d565139b6dc79e39a2d220a23c8e48af1c",
+   "size": 2664
+  },
+  {
+   "path": "src/script.cpp",
+   "sha256": "347c7526932d42a4d10ae487150b709e2ead737aa4b05f50aa9e2eefeb05a5b5",
+   "size": 35279
+  },
+  {
+   "path": "src/script.h",
+   "sha256": "f905858b5d6d4593a3051b593c45fb5a8dd4cd38b5636c5e4456060b034fa218",
+   "size": 17707
+  },
+  {
+   "path": "src/serialize.h",
+   "sha256": "6b4bf47d96a73d53b396b5d19940dba3cc7eb21db46f2f13555ff533ceb72a9c",
+   "size": 39878
+  },
+  {
+   "path": "src/sha.cpp",
+   "sha256": "e99fec6d660bf7b06f7455f41567c5454b04c63e0ad0ee16b51ef421110cd0b5",
+   "size": 19000
+  },
+  {
+   "path": "src/sha.h",
+   "sha256": "8b4c2faf5156b67491aa78ead117870999c807f7627afc6d223194416df02ede",
+   "size": 5023
+  },
+  {
+   "path": "src/ui.cpp",
+   "sha256": "bec80418526c9fe45f3b83c99c0a708363942df271d3f048c18fec6ebff8fa63",
+   "size": 97185
+  },
+  {
+   "path": "src/ui.h",
+   "sha256": "a99010147ea081ecbf22f6c3ce80954f1fe7fec72e26cc15a11f246dd6a271c4",
+   "size": 11922
+  },
+  {
+   "path": "src/ui.rc",
+   "sha256": "a9cd94ed8280943bc35724ca7a53c46f2b167dce27adeca248920c5c16ff46b7",
+   "size": 602
+  },
+  {
+   "path": "src/uibase.cpp",
+   "sha256": "a6270e7d73012541cd086a5ca1d9b06ad8ec3422e2e3ce1c9ce0a064f0c350da",
+   "size": 108295
+  },
+  {
+   "path": "src/uibase.h",
+   "sha256": "945c2abf4280518a6d1ede7319e835fb3df82674e8a907ec4a2d1e8c74674eab",
+   "size": 27772
+  },
+  {
+   "path": "src/uint256.h",
+   "sha256": "54818c679957094352ca5a6d7b7d131cfa7052ee54d8481053f87f57217b0c59",
+   "size": 25269
+  },
+  {
+   "path": "src/uiproject.fbp",
+   "sha256": "60a494786f42edd610c7cf23c6a6427f2897cf78fc99604a5d0a471859ae2305",
+   "size": 841798
+  },
+  {
+   "path": "src/util.cpp",
+   "sha256": "9fff6bc6eb125a2afffc7cde2643dfb054ddc0d9d71c3e87c5b3f238b3bfb054",
+   "size": 9610
+  },
+  {
+   "path": "src/util.h",
+   "sha256": "1411b8f3ff7c712ea80f98587e3b8a9cf05b81a1dc8c45021bbf491de6292534",
+   "size": 11482
+  }
+ ],
+ "files_carrying_satoshi_copyright": 28,
+ "genesis": "00000000ad12f3ecd9b14e4276ac98936fb0d658f05dce95ad35d18fceee208a",
+ "genesis_source": {
+  "manifest": "manifests/CHAIN_SOURCE_MANIFEST.json",
+  "manifest_sha256": "051de993426662608f2bfbcd4281cfbfb98571a4dc4993750e0506e191acc9d1",
+  "why": "the source that built block 0 (the v0.1.1 tree, releases up to v0.1.5) is pinned there and stays as it is; this manifest adds the client that follows it"
+ },
+ "identity_cross_checked_against_patch": [
+  "coinbase_message",
+  "genesis_hash",
+  "genesis_nonce",
+  "genesis_pubkey",
+  "genesis_time",
+  "magic",
+  "merkle_root",
+  "port"
+ ],
+ "root": "derivatives/bitcoin-v013",
+ "rule": {
+  "excluded": {
+   "*.md": "prose for a reader",
+   "*.txt": "prose for a reader",
+   ".gitignore": "repository tooling",
+   "__pycache__/": "python bytecode",
+   "build*/": "build output tree, not reproducible across toolchains",
+   "obj/": "build output"
+  },
+  "fail_closed": "a root-level entry matching none of these classes aborts the build",
+  "pinned_by_bytes": {
+   "EXPECTED_SHA256": "the binary a build of src/ produces; CI rebuilds and compares",
+   "SOURCE-v0.1.3.sha256": "the 43 input files of bitcoin-0.1.3.rar, by sha256; make_chain.py refuses on any difference",
+   "bitcoin-v0.1.3.patch": "the nine substitutions on v0.1.3; make_chain.py --base v0.1.3 produces this file",
+   "src": "the composed client tree, compiled into this chain's client from v0.1.6"
+  },
+  "pinned_by_value": {
+   "../bitcoin/net.py": "chain identity is READ from here and pinned as values, not bytes"
+  },
+  "root_excluded": "not enumerated: excluded entries are build outputs and prose present on the generating machine, not source; the verifier re-classifies the root on every run",
+  "root_pinned": {
+   "EXPECTED_SHA256": "pin-bytes",
+   "SOURCE-v0.1.3.sha256": "pin-bytes",
+   "bitcoin-v0.1.3.patch": "pin-bytes",
+   "src": "pin-bytes"
+  }
+ },
+ "schema": 2,
+ "what": "the source of this chain's client from v0.1.6 -- Bitcoin v0.1.3 with the nine chain-separation substitutions: the client tree, the patch, the input pin list and the expected binary hash pinned by their bytes, and the chain's identity constants pinned by their values"
+}

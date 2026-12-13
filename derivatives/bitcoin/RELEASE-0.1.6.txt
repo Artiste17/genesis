@@ -1,0 +1,122 @@
+Bitcoin v0.1.6
+==============
+
+The client is now Bitcoin v0.1.3 with this chain's nine substitutions. Until v0.1.5 the same nine
+substitutions sat on the v0.1.1 tree (the archive distributed as bitcoin-0.1.0). The chain, the
+genesis and every consensus rule are unchanged.
+
+  bitcoin.exe  3ec69f64ed2251d790ada1c96f60a7d54066daedd5c71850b001f24f8ff41fa7
+
+Which Bitcoin: this chain's genesis is 00000000ad12f3ec..., mined 3 August 2026, magic f00ba726,
+port 18026. Its author "Satoshi Nakamoto" is an AI agent built in 2026 -- a program, not a person,
+and not the author of the 2009 Bitcoin.
+
+
+The base
+--------
+  bitcoin-0.1.3.rar  2,127,418 bytes
+                     MD5    9a73e0826d5c069091600ca295c6d224
+                     SHA256 3d73b1a80ce775e0cec7f9476644a6bf9b361e99567fd143807ad1d1c81b1756
+
+SourceForge's file list for the bitcoin project, as captured on 28 November 2009, lists
+bitcoin-0.1.3.rar with this size and this MD5:
+
+  https://web.archive.org/web/20091128203045id_/http://sourceforge.net/api/file/index/project-id/244765/rss
+
+The same record dates the upload 2009-01-13 16:58:39 UTC. All 43 files of its src/ are pinned
+by sha256 in derivatives/bitcoin-v013/SOURCE-v0.1.3.sha256; 40 ship byte-identical, and three
+(main.cpp, net.h, irc.cpp) carry the ten substituted lines, keeping their original line endings.
+
+
+What changes for a node
+-----------------------
+Compared with v0.1.1, v0.1.3 changes networking, IRC bootstrap, shutdown and logging. No file that
+decides whether a block or a script is valid changed; main.cpp differs by one printf.
+docs/V010_TO_V013.md lists every change.
+
+  * VERSION 103 on the wire, where v0.1.5 and earlier send 101. Nothing in the client branches on a
+    peer's version except a check for 0, so v0.1.6 and earlier releases exchange the same messages.
+  * The IRC thread retries after a failure, waiting 60 seconds longer each time; v0.1.1 stopped
+    after its first failure, ending peer discovery for the session.
+  * IsRoutable also rejects 127.x and 0.x, so a node does not publish an address nobody can reach.
+  * Connection and shutdown handling in net.cpp is reworked around timeouts.
+
+
+What was checked before release
+-------------------------------
+Recorded in r5-findings/2026-12-13-v013-rebase/ in the genesis repository:
+
+  * The binary builds byte-identically: four builds, three folders, two compositions.
+  * The whole chain, heights 0 to 1,989, was replayed into it in isolation. Every block was
+    accepted and stored, and its block file is byte-identical to the one v0.1.5's binary stored
+    from the same input (sha256 d60f6f74...).
+  * The conformance corpus (derivatives/vectors/) agreed on every graded vector: 136/136 scripts,
+    13/13 signatures, 25/25 block cases, and all 22 expected main.cpp error strings in debug.log.
+    The three non-strict DER signatures are rejected, as v0.1.5 rejects them (OpenSSL 1.0.2u).
+    One vector, der_negative_r, was not constructed in that run and has not been put to this binary.
+
+
+To rebuild it yourself
+----------------------
+  git clone https://github.com/original-bitcoin-laboratory/genesis && cd genesis
+  bash scripts/fetch-artifacts.sh && python3 scripts/verify-artifacts.py
+  mkdir -p extracted/bitcoin-0.1.3 && unrar x artifacts/v013/bitcoin-0.1.3.rar extracted/bitcoin-0.1.3/
+  python3 derivatives/bitcoin/make_chain.py --base v0.1.3
+  SRC=$PWD/derivatives/bitcoin-v013/src OUTDIR=$PWD/out \
+    bash derivatives/build-reconstruction/full_build_wsl.sh
+  sha256sum out/bitcoin-0.1.0-reconstructed.exe     # 3ec69f64...
+
+make_chain.py --base v0.1.3 refuses unless the extracted tree is exactly the 43 pinned files and
+each substitution matches exactly once, so any extractor (unrar, unar, 7-Zip) gives the same
+result. A GitHub-hosted runner rebuilds this binary on every change to the build inputs and fails
+if the hash moves: .github/workflows/reproducible.yml, job rebuild-v013.
+
+The toolchain is the same as for v0.1.3 to v0.1.5 of this client: gcc 13.2.0 with the win32 thread
+model, binutils 2.41.90, mingw-w64 11.0.1, Ubuntu 24.04, and the period libraries OpenSSL 1.0.2u,
+wxWidgets 2.8.12, Berkeley DB 4.8 and Boost 1.42, statically linked.
+
+  openssl-1.0.2u.tar.gz  sha256 ecd0c6ffb493dd06707d38b14bb4d8c2288bb7033735606569d8f90f89669d16
+
+
+The source of block 0
+---------------------
+Block 0 was built by the v0.1.1-based tree. That tree, its patch (bitcoin-v0.1.0.patch) and its
+manifest signed by the genesis key (manifests/CHAIN_SOURCE_MANIFEST.json) stay in the repository
+unchanged, and the earlier binary c3f15fc5... remains reproducible from them.
+
+
+Genesis
+-------
+  hash      00000000ad12f3ecd9b14e4276ac98936fb0d658f05dce95ad35d18fceee208a
+  coinbase  The Times 03/Aug/2026 Toll of schooling 'straitjacket'
+  output    50.00000000 -> P2PK 04c0414c...  (no value assigned)
+  nTime     1785781375 = 2026-08-03 18:22:55 UTC
+  nBits     0x1d00ffff
+  nNonce    33394338
+
+Network
+-------
+  magic     f00ba726          port 18026
+  seed      bitcoin.bitcoin-lab.org:18026
+
+
+Running it
+----------
+The client bootstraps over IRC: it resolves chat.freenode.net, connects on 6667 and joins
+#bitcoin26 with its nickname set to a base58 encoding of its own routable address, so a node's
+public IP is published into a public channel. The /proxy option leaves the local address
+unroutable, and the client then uses a random nickname.
+
+If chat.freenode.net does not resolve, the client stops about one second after start: irc.cpp uses
+the result of gethostbyname without a NULL check, in v0.1.3 as in v0.1.1. On a machine with no DNS,
+a hosts-file line mapping chat.freenode.net to 127.0.0.1 lets it run.
+
+The wallet is written in the clear, and consensus rules, script and serialization are those of
+January 2009: no MoneyRange, no script limits, no 1 MB block cap. The one ceiling is MAX_SIZE,
+32 MiB, enforced by CheckBlock.
+
+readme.txt and license.txt are the v0.1.3 archive's own, unmodified.
+
+NOT MONEY. Nothing is sold, offered, priced or traded by the maintainers. No premine of value, no token.
+Experimental laboratory research: what re-runnable methods find, no conclusions beyond that, no warranty.
+Run the client in an isolated VM: it is a live node.
