@@ -29,5 +29,9 @@ fetch "https://cdn.nakamotoinstitute.org/code/bitcoin-0.1.0.rar" \
 fetch "https://cdn.nakamotoinstitute.org/code/bitcoin-0.1.0.tgz" \
       "artifacts/jan09/bitcoin-0.1.0.tgz"
 
+# OBL-V013 - Bitcoin v0.1.3, the base of this chain's client from v0.1.6
+fetch "https://cdn.nakamotoinstitute.org/code/bitcoin-0.1.3.rar" \
+      "artifacts/v013/bitcoin-0.1.3.rar"
+
 echo
 echo "Artifacts acquired. Run: python scripts/verify-artifacts.py"

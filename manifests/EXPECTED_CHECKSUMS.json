@@ -23,6 +23,17 @@
         "sha256": "ce9da46516e3042741224a7f9061e3181a5a4d17abba72b6e82922af3753d756"
       },
       "authority": "SNI catalogue for MD5/SHA-1; 2012 Hal Finney recovery thread for SHA-256"
+    },
+    {
+      "profile": "OBL-V013",
+      "path": "artifacts/v013/bitcoin-0.1.3.rar",
+      "url": "https://cdn.nakamotoinstitute.org/code/bitcoin-0.1.3.rar",
+      "expected": {
+        "md5": "9a73e0826d5c069091600ca295c6d224",
+        "sha1": "294c684fbaa13ae2662e612e98d288bde0ba2b88",
+        "sha256": "3d73b1a80ce775e0cec7f9476644a6bf9b361e99567fd143807ad1d1c81b1756"
+      },
+      "authority": "SourceForge file API, captured 2009-11-28 (https://web.archive.org/web/20091128203045id_/http://sourceforge.net/api/file/index/project-id/244765/rss): bitcoin-0.1.3.rar, 2,127,418 bytes, MD5 9a73e0826d5c069091600ca295c6d224; SHA-1 and SHA-256 computed over the bytes that match it"
     }
   ]
 }
