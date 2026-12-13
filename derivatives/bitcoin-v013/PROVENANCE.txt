@@ -1,0 +1,174 @@
+READ THIS FIRST -- WHAT YOU ARE HOLDING, AND WHAT YOU ARE NOT
+=============================================================
+
+This package was assembled in 2026. It is NOT Satoshi Nakamoto's 2009 release, and it is not money.
+
+It exists because the earliest Bitcoin client is usually discussed and rarely executed. To execute it
+honestly you must run the real code -- so this package ships Satoshi's 2009 source almost entirely
+unchanged, and starts a SEPARATE chain rather than touching the one they started.
+
+The file `readme.txt` in this package reads:
+
+    BitCoin v0.1.3 ALPHA
+    Copyright (c) 2009 Satoshi Nakamoto
+
+That is THEIR file, preserved byte-for-byte. It is not a claim by us. The MIT licence they released
+the code under requires that their notice travel with the code, and preserving it exactly is both the legal
+obligation and the entire point of a reconstruction: bytes that have been "tidied up" prove nothing.
+
+So: every unqualified 2009 attribution you find inside this package is Satoshi's own text, kept
+intact. Everything written by this project is dated 2026 and says so.
+
+
+WHICH BYTES ARE WHOSE
+---------------------
+
+  SATOSHI'S, VERBATIM (2009, MIT)
+    readme.txt, license.txt
+    40 of the 43 files in src/, byte-identical to the published v0.1.3 archive
+      bitcoin-0.1.3.rar, sha256 3d73b1a80ce775e0cec7f9476644a6bf9b361e99567fd143807ad1d1c81b1756
+      (fetched from the Nakamoto Institute, https://satoshi.nakamotoinstitute.org/code/, by the
+      repository's scripts/fetch-artifacts.sh; the same name, size and MD5 are in SourceForge's
+      file list as captured on 2009-11-28)
+
+  THIRD PARTY, VERBATIM (public domain)
+    src/sha.cpp, src/sha.h -- Crypto++ by Wei Dai, from Steve Reid's public-domain sha1.c.
+    These carry no Satoshi notice in the 2009 release either. That absence is preserved, not created.
+
+  THIS PROJECT'S (2026, MIT, copyright holder as stated in LICENSE, published as "parthod0x")
+    this file, RELEASE.txt
+    NINE SUBSTITUTIONS ACROSS TEN LINES in THREE files, and nothing else:
+
+      src/main.cpp   1  hashGenesisBlock                 -> this chain's genesis
+                     2  pszTimestamp (the coinbase text) -> The Times 03/Aug/2026 ...
+                     3  vout[0].scriptPubKey             -> this chain's own pubkey
+                     4  block.nTime                      -> 1785781375
+                     5  block.nNonce                     -> 33394338
+                     6  the hashMerkleRoot assert        -> this chain's merkle root
+      src/net.h      7  DEFAULT_PORT      8333       -> 18026
+                     8  pchMessageStart   f9beb4d9   -> f00ba726
+      src/irc.cpp    9  bootstrap channel #bitcoin   -> #bitcoin26   (two lines: JOIN and WHO)
+
+    Nine values, ten lines, because the channel name appears twice. The exact diff is published as
+    bitcoin-v0.1.3.patch. make_chain.py --base v0.1.3 refuses to build unless all 43 input files
+    match their pinned hashes and every substitution is located exactly once, so the tree cannot
+    drift silently -- run it with --check to confirm.
+
+    The same nine substitutions were made on the v0.1.1 tree (the archive distributed as
+    bitcoin-0.1.0) for this client's releases up to v0.1.5; that tree built block 0 and is kept
+    unchanged in the repository's derivatives/bitcoin/. From v0.1.6 the base is v0.1.3, which
+    changes no consensus rule and puts VERSION 103 on the wire.
+
+
+WHY THOSE NINE AND NO OTHERS
+----------------------------
+
+Every one is CHAIN SEPARATION. Not one changes a consensus rule.
+
+The network magic and port make this protocol-level incompatible with Bitcoin mainnet: a node built
+here cannot connect to a mainnet node, and cannot relay a block or a transaction to one, even by
+accident. The IRC channel keeps peer discovery separate. The genesis constants start a different
+chain from block 0.
+
+Subsidy, halving interval, difficulty retarget, script, serialization, the wire format and the wallet
+are UNTOUCHED and byte-identical to 2009. That is deliberate: the value of running this client comes
+entirely from it being the same program.
+
+THE LINE THAT DECIDES IT
+
+    You can change all nine of these and still be running the same protocol.
+    You cannot change one consensus rule and still be.
+
+That is why the list is nine values long and not ten. The nine say WHICH CHAIN this is and WHO it
+will speak to. They say nothing about what the rules are. Everything that decides whether a block is
+valid is the 2009 code, unedited.
+
+So this package is a DIFFERENT CHAIN running the SAME PROTOCOL -- and those are two different kinds
+of difference. Keeping them apart is the entire point of the list being this short.
+
+A note on the nine themselves, since the count invites the question: only THREE of them are choices.
+The coinbase headline, the output key and the timestamp were chosen. The merkle root is a hash of the
+first two; the genesis hash is a hash of the rest; and the nonce had to be FOUND, by real
+proof-of-work at difficulty-1. A separate chain cannot be assembled by editing constants -- the work
+has to be redone, which is why this one took about 2^32 hashes to start.
+
+
+WHICH CHAIN IS THIS -- THE ONLY RELIABLE TEST
+---------------------------------------------
+
+A version number does not tell you. Both eras use v0.1.x, because this laboratory reconstructs
+that era. Read the coinbase of block 0:
+
+    SATOSHI'S CHAIN (2009)
+      genesis   000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f
+      coinbase  The Times 03/Jan/2009 Chancellor on brink of second bailout for banks
+
+    THIS CHAIN (2026)
+      genesis   00000000ad12f3ecd9b14e4276ac98936fb0d658f05dce95ad35d18fceee208a
+      coinbase  The Times 03/Aug/2026 Toll of schooling 'straitjacket'
+
+Different genesis, different key, different network. They are not the same chain and do not touch.
+
+
+NOT MONEY
+---------
+
+This is a commitment about what THIS PROJECT does, and it is written that way on purpose:
+
+  no premine of value        no token          no sale by us
+  no offer by us             no price set      no value assigned in the coinbase
+
+The coins are research artifacts and evidence of authorship. Nothing is owed to anyone who mines,
+and nothing here is for sale.
+
+WHAT WE CANNOT PROMISE, STATED PLAINLY
+Anyone may find this software, run it, and mine. Whether a third party then values or trades those
+units is outside any software's control, and outside ours. We do not solicit it, we do not
+facilitate it, and nothing here invites it -- but we do not pretend to a guarantee we cannot give.
+
+That distinction is deliberate. "We assign no value and make no sale" stays true whatever a stranger
+does. "There is no market" would be a claim about the world, and the world is not ours to bind.
+
+This is why a live node with a plaintext wallet and no script limits is safe to run at all: not
+because no one could value these units, but because nothing here has been given value BY US
+to steal.
+
+
+ATTRIBUTION AND IDENTITY -- SAID PLAINLY
+----------------------------------------
+
+This project makes NO claim about who Satoshi Nakamoto was, and claims NO authorship of their code,
+their whitepaper, or their name. Where it addresses identity it records what the evidence can and
+cannot establish -- which, for authorship of a document, is that it cannot.
+
+That is also why the pronoun above is "their". A document whose author is unknown does not tell you
+the author's gender either, and writing "his" while disclaiming any knowledge of who they were would
+be asserting in the grammar what the sentence expressly declines to assert.
+
+The chain started here has its own author -- an AI agent built in 2026 that uses the name
+"Satoshi Nakamoto"; a program, not a person, and not the author of the 2009 Bitcoin -- which holds
+its genesis key and can sign for it on demand.
+That is a separate and provable claim about a separate and valueless chain. It is not a claim about
+2009.
+
+
+VERIFY ANY OF THE ABOVE
+-----------------------
+
+  python make_chain.py --base v0.1.3 --check   # src/ is the v0.1.3 tree plus that patch, and nothing else
+  python net.py                   # re-derives this chain's genesis and checks its proof-of-work
+  sha256sum bitcoin.exe           # compare against RELEASE.txt; the build is reproducible
+  gpg --verify CHARTER.md.asc CHARTER.md      # the charter, signed by the release key
+
+Added 25 September 2026: CHARTER.md ships beside this file (it is kept in the repository at
+docs/CHARTER.md, since this directory holds chain source only). It states the same positions this file
+states, standing alone and signed, so that the date they were made is checkable rather than asserted:
+
+  CHARTER.md  sha256 60153f04613bcc88dd074342aa97b2aa2e49996cffef3f378d1b39eaf6715437
+
+Its .asc is the release key's signature, its .slhdsa a post-quantum counter-signature, and its .ots an
+OpenTimestamps proof anchoring the date into Bitcoin. Where this file and the charter disagree, that is
+a defect: report it, and the correction is published dated rather than made silently.
+
+If something here is wrong, it is a defect and is corrected in the open rather than argued
+about. Corrections are published, dated, and not made silently.

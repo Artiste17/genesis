@@ -13,6 +13,16 @@ reproducibly or fails loudly. Everything not listed is the tree as it stands.
   python make_chain.py            # write the patch + the composed tree
   python make_chain.py --check    # verify only: inputs match, all 9 substitutions locate
 
+Two bases, the same nine substitutions:
+
+  (default)        the tree above -> src/ and bitcoin-v0.1.0.patch here. This is the source that built
+                   block 0, pinned by manifests/CHAIN_SOURCE_MANIFEST.json; it does not change.
+  --base v0.1.3    bitcoin-0.1.3.rar (SHA256 3d73b1a80ce775e0cec7f9476644a6bf9b361e99567fd143807ad1d1c81b1756),
+                   extracted to extracted/bitcoin-0.1.3 -> ../bitcoin-v013/src and
+                   ../bitcoin-v013/bitcoin-v0.1.3.patch. The client from v0.1.6 on. Every input file is
+                   checked against ../bitcoin-v013/SOURCE-v0.1.3.sha256 first, exact set, so the tool that
+                   extracted the archive cannot change the result.
+
 Not money. Experimental.
 """
 import sys, shutil, hashlib, difflib
@@ -23,9 +33,20 @@ except Exception:
     pass
 
 HERE = Path(__file__).resolve().parent
-SRC  = HERE.parent.parent / "extracted" / "bitcoin" / "src"     # the verified source tree (never written to)
-OUT  = HERE / "src"                                              # the derived tree
-PATCH= HERE / "bitcoin-v0.1.0.patch"
+BASE = "v0.1.3" if "--base" in sys.argv and sys.argv[sys.argv.index("--base") + 1:][:1] == ["v0.1.3"] else "v0.1.1"
+if "--base" in sys.argv and BASE != "v0.1.3":
+    sys.exit("--base takes one value: v0.1.3 (omit it for the genesis-source tree)")
+if BASE == "v0.1.3":
+    V013  = HERE.parent / "bitcoin-v013"
+    SRC   = HERE.parent.parent / "extracted" / "bitcoin-0.1.3" / "src"   # never written to
+    OUT   = V013 / "src"
+    PATCH = V013 / "bitcoin-v0.1.3.patch"
+    PINS  = V013 / "SOURCE-v0.1.3.sha256"
+else:
+    SRC  = HERE.parent.parent / "extracted" / "bitcoin" / "src"     # the verified source tree (never written to)
+    OUT  = HERE / "src"                                              # the derived tree
+    PATCH= HERE / "bitcoin-v0.1.0.patch"
+    PINS = None
 
 # ---- this chain's identity ------------------------------------------------------------------
 GENESIS_HASH = "00000000ad12f3ecd9b14e4276ac98936fb0d658f05dce95ad35d18fceee208a"
@@ -78,9 +99,26 @@ EDITS = [
 def sha256(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+def verify_inputs():
+    """--base v0.1.3: the extracted tree must be exactly the pinned files, byte for byte."""
+    want = {}
+    for line in PINS.read_text(encoding="utf-8").splitlines():
+        h, rel = line.split("  ", 1)
+        want[rel[len("src/"):]] = h
+    have = {p.relative_to(SRC).as_posix(): sha256(p) for p in SRC.rglob("*") if p.is_file()}
+    missing = sorted(set(want) - set(have))
+    extra = sorted(set(have) - set(want))
+    differ = sorted(k for k in set(want) & set(have) if want[k] != have[k])
+    if missing or extra or differ:
+        sys.exit(f"REFUSING: {SRC} is not the pinned v0.1.3 tree\n  missing {missing}\n  extra {extra}\n  differ {differ}")
+    print(f"inputs      : {len(want)} files match {PINS.name}  ✓")
+
+
 def main(check_only):
     if not SRC.is_dir():
         sys.exit(f"the verified source tree is missing: {SRC}")
+    if PINS is not None:
+        verify_inputs()
 
     originals, patched, diffs = {}, {}, []
     for name in sorted({f for f, _, _ in EDITS}):
@@ -91,7 +129,7 @@ def main(check_only):
         n = patched[name].count(old)
         if n != 1:
             sys.exit(f"REFUSING: in {name}, expected exactly 1 match, found {n}:\n  {old[:90]}…\n"
-                     f"  (is {SRC} the verified bitcoin-0.1.0 tree?)")
+                     f"  (is {SRC} the verified {BASE} tree?)")
         patched[name] = patched[name].replace(old, new)
 
     print(f"source tree : {SRC}")
@@ -114,9 +152,22 @@ def main(check_only):
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(SRC, OUT)
-    for name, text in patched.items():
-        (OUT / name).write_text(text, encoding="utf-8", errors="surrogateescape")
-    PATCH.write_text("".join(diffs), encoding="utf-8")
+    if PINS is None:
+        # The genesis-source tree, written exactly as it always has been (text mode, so the line
+        # endings follow the composing machine). Its bytes are pinned by a signed manifest.
+        for name, text in patched.items():
+            (OUT / name).write_text(text, encoding="utf-8", errors="surrogateescape")
+        PATCH.write_text("".join(diffs), encoding="utf-8")
+    else:
+        # The same bytes on every machine: each edited file keeps the line endings it has in the
+        # 2009 archive (CRLF), so only the substituted text differs; the patch is written with LF.
+        for name, text in patched.items():
+            raw = (SRC / name).read_bytes()
+            eol = "\r\n" if b"\r\n" in raw else "\n"
+            if originals[name].replace("\n", eol).encode("utf-8", "surrogateescape") != raw:
+                sys.exit(f"REFUSING: {name} has mixed line endings; cannot keep them exactly")
+            (OUT / name).write_bytes(text.replace("\n", eol).encode("utf-8", "surrogateescape"))
+        PATCH.write_bytes("".join(diffs).encode("utf-8"))
 
     print(f"\nwrote {OUT}  (the derived tree -- build this)")
     print(f"wrote {PATCH.name}  ({len(diffs)} diff lines -- the entire delta)")

@@ -23,6 +23,8 @@ on:
     paths:
       - 'derivatives/build-reconstruction/**'
       - 'derivatives/bitcoin/src/**'
+      - 'derivatives/bitcoin/make_chain.py'
+      - 'derivatives/bitcoin-v013/**'
       - '.github/workflows/reproducible.yml'
 
 permissions:
@@ -121,6 +123,104 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bitcoin-exe-rebuilt
+          path: |
+            out/bitcoin-0.1.0-reconstructed.exe
+            toolchain.txt
+          retention-days: 30
+
+  # The client from v0.1.6 on: the same nine substitutions on Bitcoin v0.1.3. The job above is the
+  # source that built block 0 and stays as it is; this one is the binary the chain runs now.
+  rebuild-v013:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the pinned cross-toolchain and a RAR extractor
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            gcc-mingw-w64-i686 g++-mingw-w64-i686 binutils-mingw-w64-i686 \
+            mingw-w64-i686-dev make perl curl ca-certificates
+          sudo update-alternatives --set i686-w64-mingw32-g++ /usr/bin/i686-w64-mingw32-g++-win32 || true
+          sudo update-alternatives --set i686-w64-mingw32-gcc /usr/bin/i686-w64-mingw32-gcc-win32 || true
+          # The 2009 archive is a solid RAR, which libarchive cannot read. Which extractor is used does
+          # not matter: make_chain.py checks every extracted file against SOURCE-v0.1.3.sha256.
+          sudo apt-get install -y --no-install-recommends unrar || sudo apt-get install -y --no-install-recommends unar
+
+      - name: Record the toolchain actually present
+        run: |
+          {
+            echo "distro   $(. /etc/os-release; echo "$PRETTY_NAME")"
+            echo "g++      $(i686-w64-mingw32-g++ --version | head -1)"
+            echo "ld       $(i686-w64-mingw32-ld --version | head -1)"
+            echo "windres  $(i686-w64-mingw32-windres --version | head -1)"
+            dpkg -l | awk '/mingw-w64/ {printf "pkg      %-34s %s\n", $2, $3}'
+          } | tee toolchain.txt
+          echo "### Toolchain (v0.1.3 base)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat toolchain.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fetch bitcoin-0.1.3.rar and verify it
+        run: |
+          mkdir -p fetched extracted/bitcoin-0.1.3
+          curl --fail --location --proto '=https' --tlsv1.2 --retry 3 \
+            -o fetched/bitcoin-0.1.3.rar \
+            https://cdn.nakamotoinstitute.org/code/bitcoin-0.1.3.rar
+          echo '3d73b1a80ce775e0cec7f9476644a6bf9b361e99567fd143807ad1d1c81b1756  fetched/bitcoin-0.1.3.rar' | sha256sum -c -
+          cmp fetched/bitcoin-0.1.3.rar artifacts/v013/bitcoin-0.1.3.rar
+          if command -v unrar >/dev/null; then
+            unrar x -idq -o+ fetched/bitcoin-0.1.3.rar extracted/bitcoin-0.1.3/
+          else
+            unar -q -D -o extracted/bitcoin-0.1.3 fetched/bitcoin-0.1.3.rar
+          fi
+          test -f extracted/bitcoin-0.1.3/src/main.cpp
+
+      - name: Derive the client source
+        run: |
+          # Refuses unless the extracted tree is exactly SOURCE-v0.1.3.sha256 and each of the nine
+          # substitutions matches exactly once.
+          python3 derivatives/bitcoin/make_chain.py --base v0.1.3
+          git diff --exit-code derivatives/bitcoin-v013/bitcoin-v0.1.3.patch
+
+      - name: Build
+        run: |
+          cd derivatives/build-reconstruction
+          SRC="$GITHUB_WORKSPACE/derivatives/bitcoin-v013/src" \
+          OUTDIR="$GITHUB_WORKSPACE/out" \
+          BUILD=debug \
+          bash full_build_wsl.sh
+
+      - name: Compare against the committed hash
+        run: |
+          EXPECTED="$(tr -d ' \n\r\t' < derivatives/bitcoin-v013/EXPECTED_SHA256)"
+          ACTUAL="$(sha256sum out/bitcoin-0.1.0-reconstructed.exe | cut -d' ' -f1)"
+          SIZE="$(stat -c%s out/bitcoin-0.1.0-reconstructed.exe)"
+          {
+            echo "### Result (v0.1.3 base)"
+            echo ""
+            echo "| | sha256 |"
+            echo "|---|---|"
+            echo "| expected | \`$EXPECTED\` |"
+            echo "| rebuilt  | \`$ACTUAL\` |"
+            echo ""
+            echo "size: $SIZE bytes"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$EXPECTED" = "$ACTUAL" ]; then
+            echo "::notice title=Reproduced::Byte-identical to the committed hash on an independent machine."
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "**Byte-identical.**" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error title=Not reproduced::Rebuilt hash differs from bitcoin-v013/EXPECTED_SHA256."
+            exit 1
+          fi
+
+      - name: Upload the rebuilt binary either way
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitcoin-exe-rebuilt-v013
           path: |
             out/bitcoin-0.1.0-reconstructed.exe
             toolchain.txt

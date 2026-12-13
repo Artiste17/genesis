@@ -1,0 +1,4 @@
+# Generated output, not source: python ../bitcoin/make_chain.py --base v0.1.3 rebuilds it from the
+# pinned v0.1.3 tree plus bitcoin-v0.1.3.patch.
+src/
+build/
