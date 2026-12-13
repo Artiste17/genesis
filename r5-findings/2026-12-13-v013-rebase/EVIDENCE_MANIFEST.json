@@ -1,0 +1,315 @@
+{
+  "schema": 1,
+  "evidence_level": "JAN09-EXECUTED",
+  "run": "2026-12-13-v013-rebase",
+  "generated": "2026-12-13",
+  "evidence_dir": "r3-evidence/2026-12-13-v013-rebase (gitignored)",
+  "file_count": 61,
+  "files": [
+    {
+      "path": "chain-replay-control-c3f15fc5/bitcoin.exe",
+      "size": 15529604,
+      "sha256": "c3f15fc5b7bd80f4d08fe5ff356256214734eb1a3e4a7c953c9e8fc8453d2c7d"
+    },
+    {
+      "path": "chain-replay-control-c3f15fc5/chain.dat",
+      "size": 438178,
+      "sha256": "0addd762bb0192e559ad215dc7a915e01b9dbe0c6fe3a52fe32cf1210d27e7de"
+    },
+    {
+      "path": "chain-replay-control-c3f15fc5/datadir/addr.dat",
+      "size": 32768,
+      "sha256": "5faaec456574ecd6e1eeb968856ad49f84a0a72aa3cbeccb31a39e59c4b10380"
+    },
+    {
+      "path": "chain-replay-control-c3f15fc5/datadir/blk0001.dat",
+      "size": 446138,
+      "sha256": "d60f6f74a3c924665c1982a8b573e52eb34608c3c1f9c72afdee2cbba94215da"
+    },
+    {
+      "path": "chain-replay-control-c3f15fc5/datadir/blkindex.dat",
+      "size": 811008,
+      "sha256": "371eef4b5ed2351027994069ec4c731233dcea926e71b3d29ebb5324d3ef9f0b"
+    },
+    {
+      "path": "chain-replay-control-c3f15fc5/datadir/database/log.0000000001",
+      "size": 10000000,
+      "sha256": "a92b3fd57f12098a477a16e3dd2052d0eea26f490d9f1b30e4f84e429dd5d7bb"
+    },
+    {
+      "path": "chain-replay-control-c3f15fc5/datadir/wallet.dat",
+      "size": 32768,
+      "sha256": "e996ed3b85e43e105559697a296c467347a9d5fbe15cadf1e949f2df4d19642a"
+    },
+    {
+      "path": "chain-replay-control-c3f15fc5/db.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "chain-replay-control-c3f15fc5/debug.log",
+      "size": 1425617,
+      "sha256": "61dd853e3e91298ce7e5540b136a275951f392c4fed47f0d4de863fcff487abe"
+    },
+    {
+      "path": "chain-replay-control-c3f15fc5/environment.txt",
+      "size": 171,
+      "sha256": "a701cc219b34c626dd0a0297c191ede46a4df5a89ede863515b1129c7c8d6c33"
+    },
+    {
+      "path": "chain-replay-control-c3f15fc5/feeder-status.json",
+      "size": 257,
+      "sha256": "7d86da3c92f342c0d99753621a28588229273b9b18483d015e52d71a937058ea"
+    },
+    {
+      "path": "chain-replay-control-c3f15fc5/feeder-status.json.log",
+      "size": 641,
+      "sha256": "535b3e2902e406f03890b2bf667e52d5110aa924b0c4ebc208098f0cfe680e87"
+    },
+    {
+      "path": "chain-replay-control-c3f15fc5/hosts",
+      "size": 87,
+      "sha256": "7440ab7e1f5fc60641ee9affba87d3b1441d97c9bbb93d79006766f1698f8bb0"
+    },
+    {
+      "path": "chain-replay-control-c3f15fc5/inputs.sha256",
+      "size": 154,
+      "sha256": "4448b3b8aac6143dc0cd71907d1eb659687eab0497a91d98c7f5f5f8c08670b7"
+    },
+    {
+      "path": "chain-replay-control-c3f15fc5/isolation.txt",
+      "size": 1129,
+      "sha256": "b7273727e42f11b7f5b6bb05f630ea4875f86e9763ac5f144466c1cc6b917bbe"
+    },
+    {
+      "path": "chain-replay-control-c3f15fc5/RESULT.json",
+      "size": 1605,
+      "sha256": "6682523aa669969ae1b40b12e50e2626cb19e926a06ae479b563aef0dcb18b2e"
+    },
+    {
+      "path": "chain-replay-control-c3f15fc5/wine-stdout.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "chain-replay-control-c3f15fc5/wineboot.txt",
+      "size": 98,
+      "sha256": "a111f31004e7774c036a327fd522b3fb3dd1a8ae9f98d5b613fcb43a7b8526ee"
+    },
+    {
+      "path": "chain-replay-control-c3f15fc5/xvfb.txt",
+      "size": 1174,
+      "sha256": "f172a1b0f5cf2a0d462c51dfc335af1a1dfc8e873cb66f61d018c8b1b35fe416"
+    },
+    {
+      "path": "chain-replay-rebase-3ec69f64/bitcoin.exe",
+      "size": 15501336,
+      "sha256": "3ec69f64ed2251d790ada1c96f60a7d54066daedd5c71850b001f24f8ff41fa7"
+    },
+    {
+      "path": "chain-replay-rebase-3ec69f64/chain.dat",
+      "size": 438178,
+      "sha256": "0addd762bb0192e559ad215dc7a915e01b9dbe0c6fe3a52fe32cf1210d27e7de"
+    },
+    {
+      "path": "chain-replay-rebase-3ec69f64/datadir/addr.dat",
+      "size": 32768,
+      "sha256": "29d2c1b7810a702f96c628b8844176a6f78c2caa149a65c6ec8115c8f0ce7dd2"
+    },
+    {
+      "path": "chain-replay-rebase-3ec69f64/datadir/blk0001.dat",
+      "size": 446138,
+      "sha256": "d60f6f74a3c924665c1982a8b573e52eb34608c3c1f9c72afdee2cbba94215da"
+    },
+    {
+      "path": "chain-replay-rebase-3ec69f64/datadir/blkindex.dat",
+      "size": 811008,
+      "sha256": "56bf70396662b9e6c4917d9fa2adf9c8e6a3f43aeb076558663af058641d29fe"
+    },
+    {
+      "path": "chain-replay-rebase-3ec69f64/datadir/database/log.0000000001",
+      "size": 10000000,
+      "sha256": "92bebf2151a577c1a99d288cabbc3a38dd378dedf9e9b54c8448562905fd154d"
+    },
+    {
+      "path": "chain-replay-rebase-3ec69f64/datadir/wallet.dat",
+      "size": 32768,
+      "sha256": "1f6a5110bde36658698c58abdb7e4b0bbc76f816da2f91469ed9d9f474f88662"
+    },
+    {
+      "path": "chain-replay-rebase-3ec69f64/db.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "chain-replay-rebase-3ec69f64/debug.log",
+      "size": 1425971,
+      "sha256": "2732428055bfe4d7b269ee66600cf34cfd476f929e7561a0adef5e5436496f71"
+    },
+    {
+      "path": "chain-replay-rebase-3ec69f64/environment.txt",
+      "size": 171,
+      "sha256": "8e3a1c88edcdc407b4035b147f00eb6e8c53631f2ef15f41b69d52480286e37e"
+    },
+    {
+      "path": "chain-replay-rebase-3ec69f64/feeder-status.json",
+      "size": 257,
+      "sha256": "7d86da3c92f342c0d99753621a28588229273b9b18483d015e52d71a937058ea"
+    },
+    {
+      "path": "chain-replay-rebase-3ec69f64/feeder-status.json.log",
+      "size": 641,
+      "sha256": "67fd2cb3d5f10e9e76c1728471f8cd8d2908a52a77525d6367201fea8d1e519d"
+    },
+    {
+      "path": "chain-replay-rebase-3ec69f64/hosts",
+      "size": 87,
+      "sha256": "7440ab7e1f5fc60641ee9affba87d3b1441d97c9bbb93d79006766f1698f8bb0"
+    },
+    {
+      "path": "chain-replay-rebase-3ec69f64/inputs.sha256",
+      "size": 154,
+      "sha256": "7ad58710f1459fb04d669d7d97676c7c441e2d6abd4e73cfe67ffe464fa3a3ef"
+    },
+    {
+      "path": "chain-replay-rebase-3ec69f64/isolation.txt",
+      "size": 1129,
+      "sha256": "b7273727e42f11b7f5b6bb05f630ea4875f86e9763ac5f144466c1cc6b917bbe"
+    },
+    {
+      "path": "chain-replay-rebase-3ec69f64/RESULT.json",
+      "size": 1741,
+      "sha256": "d6fbf67f5257c60652b07756a1332263c635d5cfbe54b82c130ae05d2e83ece7"
+    },
+    {
+      "path": "chain-replay-rebase-3ec69f64/wine-stdout.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "chain-replay-rebase-3ec69f64/wineboot.txt",
+      "size": 98,
+      "sha256": "0591c2cb14fe5d1d72d97c168e350b009f2b923bf05313e0747f531a677376c8"
+    },
+    {
+      "path": "chain-replay-rebase-3ec69f64/xvfb.txt",
+      "size": 1174,
+      "sha256": "f172a1b0f5cf2a0d462c51dfc335af1a1dfc8e873cb66f61d018c8b1b35fe416"
+    },
+    {
+      "path": "chain2026/chain.json",
+      "size": 501,
+      "sha256": "12b0b38adae307f6a4e9c642446e22f457be09afa35ecb5c3a6fdd04d9e6608e"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/bitcoin.exe",
+      "size": 15501336,
+      "sha256": "3ec69f64ed2251d790ada1c96f60a7d54066daedd5c71850b001f24f8ff41fa7"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/chain.dat",
+      "size": 438178,
+      "sha256": "0addd762bb0192e559ad215dc7a915e01b9dbe0c6fe3a52fe32cf1210d27e7de"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/corpus/replay.log",
+      "size": 25466,
+      "sha256": "746663a8605cb8401c339f8c2cf9d51157dd74a597a91bf41fca74c185de8317"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/corpus/results.json",
+      "size": 61050,
+      "sha256": "4f55e10f939d77a305443de223f683d329eea355211838124317c065e42023ac"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/corpus/state.json",
+      "size": 68062,
+      "sha256": "c550394b932cd6098cda3db2b9d0fce8ca4d4c88904c375f8848c5a9f91fbcff"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/datadir/addr.dat",
+      "size": 32768,
+      "sha256": "e13dafa94a15ca9ad7f5a11433b2842ed64e323bf2c062ed5435c136c103fc8c"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/datadir/blk0001.dat",
+      "size": 470847,
+      "sha256": "13ff71f9bd6c43cb81ab535371136ce25f1ed979ff19cc5f79d06a648301fc8a"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/datadir/blkindex.dat",
+      "size": 860160,
+      "sha256": "b0c1674bc83dd78052e4a991883c72703995eeb1c9638ea316f8f72aa678fd9d"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/datadir/database/log.0000000001",
+      "size": 10000000,
+      "sha256": "460b794d572cdea10867fd97756e7a94ab5201be528dbf6b5f2a4bfd0fbbc674"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/datadir/wallet.dat",
+      "size": 32768,
+      "sha256": "f40fd35403a6b13b927a4054f8b12b86d8d6100c8caf8342bca9c7eda0ce0b71"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/db.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/debug.log",
+      "size": 1841712,
+      "sha256": "ee1513ebea884d4d5f6d114c488788da75420fcb112ecbd0a4066fd6314cb9a2"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/environment.txt",
+      "size": 171,
+      "sha256": "4c93025ff6e0435aa8e568165a9bceebefcdcbbdbb4c3be4a660b29bda24a134"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/feeder-status.json",
+      "size": 257,
+      "sha256": "7d86da3c92f342c0d99753621a28588229273b9b18483d015e52d71a937058ea"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/feeder-status.json.log",
+      "size": 641,
+      "sha256": "404b66c59ca415b3736a793cd20def5b3ec126b4e383d6c5f9e607610e4cdb20"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/hosts",
+      "size": 87,
+      "sha256": "7440ab7e1f5fc60641ee9affba87d3b1441d97c9bbb93d79006766f1698f8bb0"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/inputs.sha256",
+      "size": 154,
+      "sha256": "7ad58710f1459fb04d669d7d97676c7c441e2d6abd4e73cfe67ffe464fa3a3ef"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/isolation.txt",
+      "size": 1129,
+      "sha256": "b7273727e42f11b7f5b6bb05f630ea4875f86e9763ac5f144466c1cc6b917bbe"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/post-feed.txt",
+      "size": 26504,
+      "sha256": "22160d0d54d4b4ddd1ead91d77512577cd58494a807581f2ed388392c91356ca"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/wine-stdout.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/wineboot.txt",
+      "size": 98,
+      "sha256": "090260fe1e0c25ceeacf3b9d34fcd6c3e6ee1284f19a65890d64136053333784"
+    },
+    {
+      "path": "corpus-rebase-3ec69f64/xvfb.txt",
+      "size": 1174,
+      "sha256": "f172a1b0f5cf2a0d462c51dfc335af1a1dfc8e873cb66f61d018c8b1b35fe416"
+    }
+  ]
+}

@@ -67,9 +67,10 @@ def main() -> int:
         "file_count": len(entries),
         "files": entries,
     }
-    (out / "EVIDENCE_MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (out / "EVIDENCE_MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     (out / "SHA256SUMS").write_text(
-        "".join(f"{e['sha256']}  {e['path']}\n" for e in entries), encoding="utf-8")
+        "".join(f"{e['sha256']}  {e['path']}\n" for e in entries), encoding="utf-8", newline="\n")
+    # newline="\n": text mode on Windows writes CRLF, and sha256sum -c then reads a '\r' into each path.
 
     findings = out / "FINDINGS.md"
     tmpl = ROOT / "docs" / "R3_EVIDENCE_TEMPLATE.md"
