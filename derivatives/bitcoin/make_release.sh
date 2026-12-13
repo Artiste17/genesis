@@ -6,8 +6,11 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ORIG="$HERE/../../extracted/bitcoin"          # the verified source tree (for license.txt / readme.txt)
-SRC="$HERE/src"                                # derived tree from make_chain.py
+# ORIG, SRC and PROVENANCE are overridable for the v0.1.3 base (from v0.1.6):
+#   ORIG=../../extracted/bitcoin-0.1.3  SRC=../bitcoin-v013/src  PROVENANCE=../bitcoin-v013/PROVENANCE.txt
+ORIG="${ORIG:-$HERE/../../extracted/bitcoin}"  # the verified source tree (for license.txt / readme.txt)
+SRC="${SRC:-$HERE/src}"                        # derived tree from make_chain.py
+PROVENANCE="${PROVENANCE:-$HERE/PROVENANCE.txt}"
 # EXE is overridable so a new release can be cut without overwriting the binary of the previous
 # one. That matters here: build/ holds cfb59606..., the v0.1.1 exe that mined block 1, and it
 # has to stay exactly where the evidence records say it is.
@@ -30,7 +33,7 @@ cp    "$EXE"                  "$OUT/$NAME/bitcoin.exe"
 # the whole point of a byte-identical reconstruction. But it is also the first thing a stranger
 # opens, so something must sit above it saying which bytes are whose. RELEASE.txt says so too, in
 # one line, 200 lines down; that is not where someone unpacking a tarball in 2050 will look.
-cp    "$HERE/PROVENANCE.txt"  "$OUT/$NAME/00-PROVENANCE.txt"
+cp    "$PROVENANCE"           "$OUT/$NAME/00-PROVENANCE.txt"
 
 # The charter ships with its own signatures, not just its text. 00-PROVENANCE.txt says which bytes
 # are whose; the charter says what the chain is, what it is not, and what is not promised. Shipping

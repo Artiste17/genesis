@@ -73,6 +73,12 @@ over it remains valid until the source -- or an identity constant -- actually ch
     python build_chain_source_manifest.py --out PATH           # schema 2 -> PATH
     python build_chain_source_manifest.py --schema 1 --out PATH
     python build_chain_source_manifest.py --check              # build in memory, print the hash, write nothing
+    python build_chain_source_manifest.py --client v013        # the v0.1.3-based client (from v0.1.6)
+                                                               #   -> manifests/CLIENT_SOURCE_MANIFEST.v013-UNSIGNED.json
+
+--client v013 pins derivatives/bitcoin-v013/ by the same rules: src/**, the patch and the input pin
+list by bytes, the identity by value (read from derivatives/bitcoin/net.py and cross-checked against
+bitcoin-v0.1.3.patch). It does not touch, and is not needed to verify, the genesis-source manifest.
 """
 import hashlib
 import json
@@ -85,6 +91,7 @@ GEN = os.path.dirname(HERE)
 ROOT = os.path.normpath(os.path.join(GEN, "derivatives", "bitcoin"))
 MANIFESTS = os.path.join(GEN, "manifests")
 DEFAULT_OUT = os.path.join(MANIFESTS, "CHAIN_SOURCE_MANIFEST.v2-UNSIGNED.json")
+_DEFAULT_OUT_GENESIS = DEFAULT_OUT
 
 GENESIS = "00000000ad12f3ecd9b14e4276ac98936fb0d658f05dce95ad35d18fceee208a"
 AGENT_PUB = ("04c0414cfdcc009830708543b06e43a03570dc1ffa45ddf98657045e594a815eba7"
@@ -177,10 +184,30 @@ def _strip_comments(s):
     return re.sub(r"#[^\n]*", "", s)
 
 
+NET_PY = os.path.join(ROOT, "net.py")
+PATCH_NAME = "bitcoin-v0.1.0.patch"
+
+
+def use_client_v013():
+    """Rebind the rule to derivatives/bitcoin-v013. The genesis-source rule above is left as data."""
+    global ROOT, PIN_DIRS, PIN_FILES, VALUE_FILES, EXCLUDE_FILES, EXCLUDE_DIRS, EXCLUDE_DIR_PREFIX, PATCH_NAME, DEFAULT_OUT
+    ROOT = os.path.normpath(os.path.join(GEN, "derivatives", "bitcoin-v013"))
+    PIN_DIRS = {"src": "the composed client tree, compiled into this chain's client from v0.1.6"}
+    PIN_FILES = {"bitcoin-v0.1.3.patch": "the nine substitutions on v0.1.3; make_chain.py --base v0.1.3 produces this file",
+                 "SOURCE-v0.1.3.sha256": "the 43 input files of bitcoin-0.1.3.rar, by sha256; make_chain.py refuses on any difference",
+                 "EXPECTED_SHA256": "the binary a build of src/ produces; CI rebuilds and compares"}
+    VALUE_FILES = {}
+    EXCLUDE_FILES = {".gitignore": "repository tooling"}
+    EXCLUDE_DIRS = {"obj": "build output", "__pycache__": "python bytecode"}
+    EXCLUDE_DIR_PREFIX = {"build": "build output tree, not reproducible across toolchains"}
+    PATCH_NAME = "bitcoin-v0.1.3.patch"
+    DEFAULT_OUT = os.path.join(MANIFESTS, "CLIENT_SOURCE_MANIFEST.v013-UNSIGNED.json")
+
+
 def identity_from_net():
     """Read the identity constants out of net.py. Comments are stripped FIRST -- an earlier
     one-off extractor stopped at a ')' inside a comment and reported a false mismatch."""
-    s = open(os.path.join(ROOT, "net.py"), encoding="utf-8").read()
+    s = open(NET_PY, encoding="utf-8").read()
     def one(pat, flags=0):
         m = re.search(pat, s, flags)
         if not m:
@@ -224,7 +251,7 @@ def identity_from_net():
 def identity_from_patch():
     """The same constants, read from the '+' lines of the substitution patch. Only added lines:
     the '-' lines carry Satoshi's 2009 values and reading them is how a false mismatch is made."""
-    t = open(os.path.join(ROOT, "bitcoin-v0.1.0.patch"), encoding="utf-8").read()
+    t = open(os.path.join(ROOT, PATCH_NAME), encoding="utf-8").read()
     plus = "\n".join(l[1:] for l in t.splitlines() if l.startswith("+") and not l.startswith("+++"))
     def one(pat):
         m = re.search(pat, plus)
@@ -282,6 +309,48 @@ def build(schema=2):
             "excluded": ["build outputs", "dist/", "build-*/", "obj/", "__pycache__/"],
             "files": files,
         }
+    elif PATCH_NAME == "bitcoin-v0.1.3.patch":
+        net = identity_from_net()
+        patch = identity_from_patch()
+        checked = cross_check(net, patch)
+        classes = classify_root()
+        doc = {
+            "schema": 2,
+            "what": ("the source of this chain's client from v0.1.6 -- Bitcoin v0.1.3 with the nine "
+                     "chain-separation substitutions: the client tree, the patch, the input pin list and "
+                     "the expected binary hash pinned by their bytes, and the chain's identity constants "
+                     "pinned by their values"),
+            "genesis": GENESIS,
+            "agent_public_key": AGENT_PUB,
+            "root": "derivatives/bitcoin-v013",
+            "base": {"archive": "bitcoin-0.1.3.rar", "bytes": 2127418,
+                     "md5": "9a73e0826d5c069091600ca295c6d224",
+                     "sha256": "3d73b1a80ce775e0cec7f9476644a6bf9b361e99567fd143807ad1d1c81b1756"},
+            "rule": {
+                "pinned_by_bytes": {k: v for k, v in list(PIN_DIRS.items()) + list(PIN_FILES.items())},
+                "pinned_by_value": {"../bitcoin/net.py": "chain identity is READ from here and pinned as values, not bytes"},
+                "excluded": {
+                    **{k: v for k, v in EXCLUDE_FILES.items()},
+                    **{"*" + k: v for k, v in EXCLUDE_FILE_EXT.items()},
+                    **{k + "/": v for k, v in EXCLUDE_DIRS.items()},
+                    **{k + "*/": v for k, v in EXCLUDE_DIR_PREFIX.items()},
+                },
+                "fail_closed": "a root-level entry matching none of these classes aborts the build",
+                "root_pinned": {k: v[0] for k, v in classes.items() if v[0] != "excluded"},
+                "root_excluded": "not enumerated: excluded entries are build outputs and prose present on the generating machine, not source; the verifier re-classifies the root on every run",
+            },
+            "chain_identity": net,
+            "identity_cross_checked_against_patch": checked,
+            "file_count": len(files),
+            "files_carrying_satoshi_copyright": carry,
+            "files": files,
+            "genesis_source": {
+                "manifest": "manifests/CHAIN_SOURCE_MANIFEST.json",
+                "manifest_sha256": "051de993426662608f2bfbcd4281cfbfb98571a4dc4993750e0506e191acc9d1",
+                "why": ("the source that built block 0 (the v0.1.1 tree, releases up to v0.1.5) is "
+                        "pinned there and stays as it is; this manifest adds the client that follows it"),
+            },
+        }
     else:
         net = identity_from_net()
         patch = identity_from_patch()
@@ -335,7 +404,7 @@ def build(schema=2):
 
 def main(argv):
     schema = 2
-    out = DEFAULT_OUT
+    out = _DEFAULT_OUT_GENESIS
     check = False
     i = 0
     while i < len(argv):
@@ -345,6 +414,8 @@ def main(argv):
             out = argv[i + 1]; i += 2
         elif argv[i] == "--check":
             check = True; i += 1
+        elif argv[i] == "--client" and argv[i + 1:i + 2] == ["v013"]:
+            use_client_v013(); out = DEFAULT_OUT if out == _DEFAULT_OUT_GENESIS else out; i += 2
         else:
             print(__doc__); return 2
     try:
