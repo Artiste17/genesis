@@ -5,7 +5,7 @@
 - [x] Self-contained edition repository created.
 - [x] Charter, evidence policy, profile, and checksum registry in place.
 - [x] Whitepaper captured under `provenance/`.
-- [x] Canonical v0.1.0 archives fetched (Nakamoto Institute CDN) and verified.
+- [x] Canonical archives labelled v0.1.0 (their bytes are v0.1.1) fetched (Nakamoto Institute CDN) and verified.
 - [x] `.tgz` source tree extracted read-only + per-file manifest generated.
 - [x] `.rar` tree extracted (7-Zip 26.02) and diffed against the `.tgz` tree.
 

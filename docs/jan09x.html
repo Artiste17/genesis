@@ -114,14 +114,14 @@
 
   <blockquote>
   <p>&ldquo;OP_NOTEQUAL is disabled because it would be too easy to say something like n != 1 and have some wiseguy pass in 1 with extra zero bytes after it (numerically, 0x01 == 0x0001 == 0x000001).&rdquo;</p>
-  <cite>&mdash; <a href="https://satoshi.nakamotoinstitute.org/code/">Satoshi Nakamoto &mdash; script.cpp:494, January 2009 release (archive at the Satoshi Nakamoto Institute)</a></cite>
+  <cite>&mdash; <a href="https://satoshi.nakamotoinstitute.org/code/">Satoshi Nakamoto &mdash; script.cpp:494, January 2009 release (the v0.1.1 archive at the Satoshi Nakamoto Institute)</a></cite>
   </blockquote>
 
   <div class="chain">
     <h2>Genesis &mdash; minted by this chain, not inherited</h2>
     <dl>
       <dt>genesis</dt><dd>51eec236b4faf743b621f5b6bddbce272ac33904b2872cf537a2a4cb2234c6f2</dd>
-      <dt>coinbase</dt><dd>JAN09-X lab chain: v0.1.0 released rules, full vocabulary, not money</dd>
+      <dt>coinbase</dt><dd>JAN09-X lab chain: v0.1.0 released rules, full vocabulary, not money <span style="opacity:.7">(the coinbase text as mined; the rules are those of the v0.1.1 archive)</span></dd>
       <dt>reward</dt><dd>50 coins &mdash; no value assigned</dd>
       <dt>proof-of-work</dt><dd>compact target, regtest-easy</dd>
     </dl>
@@ -138,7 +138,7 @@
       <tr><th>halving</th><td>every 210,000 blocks</td><td class="src">main.cpp:680</td></tr>
       <tr><th>block spacing</th><td>600 s &mdash; 10 minutes</td><td class="src">main.cpp</td></tr>
       <tr><th>proof-of-work</th><td>compact mantissa/exponent target</td><td class="src">main.h</td></tr>
-      <tr><th>coinbase value</th><td>must be <b>&le;</b> subsidy + fees &mdash; <span class="mono">&gt;</span> rejects</td><td class="src">main.cpp:739</td></tr>
+      <tr><th>coinbase value</th><td>must be <b>&le;</b> subsidy + fees &mdash; <span class="mono">&gt;</span> rejects</td><td class="src">main.cpp:953</td></tr>
     </table></div>
     <p class="lnk">Frozen and source-anchored in
       <a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/derivatives/nov08x/rules_jan09.json">rules_jan09.json</a> &mdash; every value carries the line it came from.</p>
@@ -148,7 +148,7 @@
     <h2>Nothing disabled &mdash; <span class="mono">OP_NOTEQUAL</span> re-opened</h2>
     <dl>
       <dt>already live</dt><dd>OP_CAT &middot; OP_MUL &middot; OP_DIV &middot; OP_LSHIFT &middot; OP_INVERT
-        &middot; OP_2MUL &mdash; the broad vocabulary BTC removed in 2010 is present in v0.1 and simply left alone</dd>
+        &middot; OP_2MUL &mdash; the broad vocabulary disabled on 15 August 2010 is present in v0.1 and left as it was</dd>
       <dt>re-opened</dt><dd>OP_NOTEQUAL &mdash; the one functional opcode Satoshi commented out</dd>
       <dt>realised as</dt><dd>OP_EQUAL then OP_NOT &mdash; both already live, so nothing is invented</dd>
     </dl>
@@ -156,7 +156,7 @@
       fenced off.</b> Satoshi&rsquo;s own comment survives beside the change, and the test suite
       <em>reproduces the footgun rather than hiding it</em>:
       <span class="mono">0x01 OP_NOTEQUAL 0x0001</span> is <b>true</b> &mdash; byte-unequal &mdash; even
-      though numerically 1 = 1. That is the honest face of &ldquo;nothing disabled&rdquo;: the full
+      though numerically 1 = 1. That is what &ldquo;nothing disabled&rdquo; means here: the full
       expressive power is available, and the hazard is preserved next to it.</p>
   </div>
 
@@ -168,9 +168,8 @@
       <dt>address version</dt><dd>0x36</dd>
       <dt>anchor</dt><dd>seed.bitcoin-lab.org:18009</dd>
     </dl>
-    <p class="new"><b>A mainnet-framed message is refused.</b> The isolation is not a policy or a promise
-      &mdash; it is the wire format. JAN09-X cannot talk to Bitcoin, to NOV08-X, or to any historical chain,
-      and no configuration mistake can make it.</p>
+    <p class="new"><b>A mainnet-framed message is refused.</b> The isolation is the wire format: JAN09-X's network
+      magic differs from Bitcoin's, NOV08-X's and any historical chain's, so each rejects the other's messages.</p>
   </div>
 
   <div class="chain">
@@ -198,7 +197,7 @@ rule set</em>, executed by the laboratory&rsquo;s own engines in Python &mdash; 
 binary running. That is a weaker class of evidence than <a href="bitcoin.html">Bitcoin (2026)</a>, the laboratory's experimental chain (not the Bitcoin of 2009, not money), which runs the
 January 2009 client itself, and weaker than the <a href="witness.html">two-node witness</a>, which runs it
 twice. <b>The laboratory does not flatten those three into one word.</b> A model can be wrong in ways a
-binary cannot, and saying so is the point.</p>
+binary cannot.</p>
   <p class="wp-note"><b>It is not the historical chain, and not &ldquo;true Bitcoin.&rdquo;</b> Its genesis is its own, its
 units are not historical satoshis, and it inherits no balances. It is a new experimental descendant,
 released as a <em>candidate</em> &mdash; <i>a</i> Bitcoin, not <i>the</i> Bitcoin, exactly as its sibling

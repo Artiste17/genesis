@@ -232,8 +232,7 @@
         Satoshi’s released January 2009 executable. <b>It is v0.1.1, built 10 Jan 2009</b> — the archive is
         distributed everywhere as <code>bitcoin-0.1.0.rar</code>, and that label is the ecosystem’s, not the bytes’:
         the PE <code>TimeDateStamp</code> reads 2009-01-10 23:16:00 UTC, two days after v0.1.0 was announced.
-        <b>No result on this page changes</b> — <code>main.cpp</code> is untouched between the two, so the genesis
-        and every consensus rule exercised here are identical. Retrievable from
+        No copy of the v0.1.0 bytes survives to compare; the runs on this page are runs of the v0.1.1 archive. Retrievable from
         <code>cdn.nakamotoinstitute.org/code/bitcoin-0.1.0.rar</code>; same on both nodes.
         <a href="https://github.com/original-bitcoin-laboratory/common/blob/main/VERSION_LABEL.md">the six checks →</a></td></tr>
       <tr><th>Network</th><td>VirtualBox <b>Internal Network</b> <code>172.20.0.0/24</code>, no gateway, no DNS, firewall off. Node A <code>172.20.0.1</code>, node B <code>172.20.0.2</code>.</td></tr>
@@ -291,7 +290,7 @@ grep -n "AcceptTransaction(): accepted f4309c" \
       <div class="k">Live · proof of life</div><div class="t">Network status &amp; explorer →</div></a>
   </div>
 
-  <p class="note"><b>What this establishes, honestly.</b> These runs are <b>author-reported</b> and made
+  <p class="note"><b>What this establishes.</b> These runs are <b>author-reported</b> and made
     inspectable by publishing the raw block files, the node logs, and re-derivation scripts — anyone can
     re-run the verifiers on the bytes, and reproduce the runs from the released binary and the runbook. What
     they show is behaviour: an <i>unmodified</i> 2009 client still boots on its real genesis and does the

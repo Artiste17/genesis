@@ -57,13 +57,10 @@
 <div class="wrap">
   <p class="eyebrow"><a href="/" title="Home — Original Bitcoin Laboratory">◆ Original Bitcoin Laboratory</a> · documents</p>
   <h1>Documents</h1>
-  <p class="sub">Everything this lab publishes as prose, in one place.</p>
+  <p class="sub">The lab&rsquo;s pages, runbooks and research notes, in one place.</p>
 
   <div class="note">
-    These were all reachable by URL before this page existed &mdash; and by nothing else. A document
-    nobody can navigate to is published in the same sense that a hash nobody can fetch is cited:
-    technically true, practically not. <b>The runbooks are the ones that mattered most</b>, because
-    they are the instructions for reproducing the work rather than taking it on trust.
+    <b>The runbooks</b> are the instructions for reproducing the work yourself; start there.
   </div>
 
   <h2>Read this first</h2>
@@ -81,7 +78,7 @@
     <li><a class="d" href="R2_BUILD_STEPS.md">Build steps you can actually run</a>
       <span class="desc">Rebuild the period binary from source, with WSL or Docker.</span></li>
     <li><a class="d" href="R2_BUILD_RECONSTRUCTION.md">Historical build reconstruction</a>
-      <span class="desc">What the reconstruction establishes, stated honestly.</span></li>
+      <span class="desc">What the reconstruction establishes, and what it does not.</span></li>
     <li><a class="d" href="R3_HISTORICAL_NODE.md">Historical node in an isolated VM</a>
       <span class="desc">The isolated-VM procedure (JAN09-EXECUTED).</span></li>
     <li><a class="d" href="R3_MANUAL_RUNBOOK.md">Manual runbook</a>
@@ -136,22 +133,22 @@
       <span class="desc">What this lab is for.</span></li>
     <li><a class="d" href="EVIDENCE_POLICY.md">Evidence policy</a>
       <span class="desc">The grades, and what each one is allowed to claim.</span></li>
-    <li><a class="d" href="PUBLIC_TESTNET_SCOPE.md">Public experimental testnet &mdash; honest scope</a>
+    <li><a class="d" href="PUBLIC_TESTNET_SCOPE.md">Public experimental testnet &mdash; scope</a>
       <span class="desc">Explicitly not a coin launch. <b>Not money.</b></span></li>
     <li><a class="d" href="WHY-THE-CHAIN-CONTINUES.md">Why this chain continues, and where it stops</a>
-      <span class="desc">The boundary, written down before anyone asked for it.</span></li>
+      <span class="desc">The boundary, written down.</span></li>
     <li><a class="d" href="AUDIT.md">Internal robustness audit</a>
       <span class="desc">And its <a href="AUDIT_SCOPE.md">scope</a>.</span></li>
     <li><a class="d" href="STATUS.md">Status</a>
-      <span class="desc">Where Genesis (OBL-JAN09) currently stands.</span></li>
+      <span class="desc">Where Genesis (OBL-JAN09) stood on its last revision.</span></li>
     <li><a class="d" href="OVA-PUBLICATION-CHECKLIST.md">Publishing the VM image</a>
       <span class="desc">The audit that must happen before an image leaves this machine.</span></li>
   </ul>
 
   <h2>The source, the chain and the whitepaper</h2>
   <ul>
-    <li><a class="d" href="V010_TO_V013.md">v0.1.0 &rarr; v0.1.3</a>
-      <span class="desc">What Satoshi changed in the four days after the first release.</span></li>
+    <li><a class="d" href="V010_TO_V013.md">v0.1.1 (labelled 0.1.0) &rarr; v0.1.3</a>
+      <span class="desc">What changed between the two January 2009 codebases that survive.</span></li>
     <li><a class="d" href="NOV08_GENESIS.md">The November 2008 genesis</a>
       <span class="desc">What it is, and what it is not.</span></li>
     <li><a class="d" href="SCRIPT-LIMITS-RETROFITTED.md">Script resource limits were retrofitted</a>
@@ -160,6 +157,48 @@
     <li><a class="d" href="WHITEPAPER.md">The whitepaper &mdash; identified here, not hosted here</a>
       <span class="desc">And <a href="WHITEPAPER_PROVENANCE.md">what is established about it, and what is not</a>.</span></li>
     <li><a class="d" href="ANNOUNCE.md">An invitation to run the earliest Bitcoin</a></li>
+  </ul>
+
+  <h2>Research notes</h2>
+  <ul>
+    <li><a class="d" href="CONSENSUS-ATLAS.md">The retrofit atlas</a>
+      <span class="desc">Where each consensus rule came from, dated to the commit.</span></li>
+    <li><a class="d" href="WHAT-THE-ORIGIN-PERMITTED.md">What the origin permitted</a>
+      <span class="desc">The January 2009 client has no policy layer.</span></li>
+    <li><a class="d" href="MAX-BLOCK-SIZE-RETROFITTED.md">The 1 MB block-size limit was retrofitted</a>
+      <span class="desc">In three steps in 2010.</span></li>
+    <li><a class="d" href="VOCABULARY-ROUND-TRIP.md">The vocabulary round trip</a>
+      <span class="desc">Subtracted in August 2010, reconstructed in December 2023.</span></li>
+    <li><a class="d" href="INCIDENT-2010-08-15.md">15 August 2010</a>
+      <span class="desc">The overflow incident, dated from the record.</span></li>
+    <li><a class="d" href="ORDINAL-TIME.md">Ordinal time</a>
+      <span class="desc">The January 2009 protocol expresses time as position.</span></li>
+    <li><a class="d" href="BITDNS-AND-LAYERING.md">BitDNS, December 2010</a>
+      <span class="desc">The layering principle in its author&rsquo;s own words.</span></li>
+    <li><a class="d" href="JAN09-B-SPECIFICATION.md">JAN09-B</a>
+      <span class="desc">The constitution&rsquo;s executable expression, specified on paper.</span></li>
+    <li><a class="d" href="PQ-SETTLEMENT-CAPACITY.md">Post-quantum settlement capacity</a>
+      <span class="desc">What a 2009-shaped base layer can settle under post-quantum signatures, computed.</span></li>
+    <li><a class="d" href="BITCOIN-GIT-HISTORY-PROVENANCE.md">The 2009&ndash;2010 git history, carried twice</a>
+      <span class="desc">The provenance of the public repository&rsquo;s earliest history.</span></li>
+    <li><a class="d" href="SECONDARY-SOURCES-CHECKED.md">Secondary sources checked</a>
+      <span class="desc">Against the commit record.</span></li>
+  </ul>
+
+  <h2>Pages on this site</h2>
+  <ul>
+    <li><a class="d" href="index.html">Home</a></li>
+    <li><a class="d" href="bitcoin.html">Bitcoin (2026)</a>
+      <span class="desc">The live chain, its releases and its sealed findings.</span></li>
+    <li><a class="d" href="jan09x.html">JAN09-X</a> and <a class="d" href="nov08x.html">NOV08-X</a>
+      <span class="desc">The two reconstructions.</span></li>
+    <li><a class="d" href="status.html">Network status</a> and <a class="d" href="explorer.html">explorer</a>
+      <span class="desc">Measured live over the peer-to-peer protocol.</span></li>
+    <li><a class="d" href="witness.html">The two-node witness</a>
+      <span class="desc">The 2009 client, run twice and recorded.</span></li>
+    <li><a class="d" href="verify-genesis.html">Re-derive the genesis</a> and <a class="d" href="verify.html">re-validate a block, script or spend</a></li>
+    <li><a class="d" href="tracker.html">How far from the origin?</a>, <a class="d" href="is-it-bitcoin.html">Is it a Bitcoin?</a>
+      and <a class="d" href="two-origins.html">Two origins</a></li>
   </ul>
 </div>
 

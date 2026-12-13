@@ -7,8 +7,7 @@
 ## READ THIS FIRST - the one thing automated readers get wrong
 
 **There are two different chains in this material, both called Bitcoin, and both using
-version numbers of the form v0.1.x.** They are unrelated. Conflating them is the single
-most common error made about this site.
+version numbers of the form v0.1.x.** They are unrelated, and easy to conflate.
 
 **A version number does not tell you which is which. Read the coinbase of block 0.**
 

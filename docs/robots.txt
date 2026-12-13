@@ -2,7 +2,7 @@
 #
 # This laboratory publishes in order to be read, checked, and archived.
 #
-# Nearly half of this project's own findings rest on third parties having crawled
+# Many of this project's own findings rest on third parties having crawled
 # somebody else's site without asking permission. Internet Archive CDX rows dated a
 # file nobody thought to preserve. Common Crawl indexes closed a search branch with
 # counts instead of impressions. Software Heritage answered a question about bytes

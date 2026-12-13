@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://bitcoin-lab.org/about.html</loc></url>
+  <url><loc>https://bitcoin-lab.org/original.html</loc></url>
   <url><loc>https://bitcoin-lab.org/bitcoin.html</loc></url>
   <url><loc>https://bitcoin-lab.org/docs.html</loc></url>
   <url><loc>https://bitcoin-lab.org/explorer.html</loc></url>
