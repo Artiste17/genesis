@@ -133,6 +133,9 @@ All times UTC.
 2026-08-08 22:19:22   BLOCK 4                                      0000000097b1298a…
                         nNonce 2045882594 — the first block with a
                         pre/post executed-binary bracket (39 minutes wide)
+2026-12-13            Bitcoin-v0.1.6: the client on Bitcoin v0.1.3   841520a1…
+                        bitcoin.exe 3ec69f64…; client-source manifest signed
+                        by the genesis key (328392c8…)
 ```
 
 **At the time of this entry (6 August 2026) the chain was at height 3.** All four blocks linked, and all four satisfied their proof-of-work target —

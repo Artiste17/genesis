@@ -64,6 +64,10 @@ next.
 
 ## Build
 
+From v0.1.6 the client is built from Bitcoin v0.1.3: see [`../bitcoin-v013/`](../bitcoin-v013/)
+(`python make_chain.py --base v0.1.3`). The steps below compose this folder's tree, the v0.1.1-based
+source that built block 0 and releases up to v0.1.5.
+
 ```bash
 python make_chain.py                      # derive the client source
 SRC=$PWD/src bash ../build-reconstruction/full_build_wsl.sh

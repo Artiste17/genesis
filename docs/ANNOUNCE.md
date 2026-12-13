@@ -9,7 +9,7 @@ is nothing here to buy, sell, or hold, and the maintainers do not offer any. Rea
 
 - **Bitcoin (2026)** — **not a reconstruction, not the Bitcoin of 2009, not money.** It runs Satoshi’s released **January 2009 client itself**,
   on a genesis of its own, mined at the original difficulty‑1, its coinbase carrying the front page
-  of the day it was mined. Its own network, its own signed release (`Bitcoin-v0.1.5`), and a chain that is
+  of the day it was mined. Its own network, its own signed release (`Bitcoin-v0.1.6`, on Bitcoin v0.1.3), and a chain that is
   mined intermittently — **every block after block 1 has been mined by a released client** (blocks 221–222 by one run outside the laboratory). It does **not** interoperate
   with the two below, and it has its own seed rather than sharing the crawler.
 
@@ -116,9 +116,10 @@ moves, the name follows it — so prefer the name, and the reproducible recipe o
 
 ### Or join Bitcoin (2026) with the released client
 
-`bitcoin-0.1.5.tar.gz` ships the actual client, and it will find the network on its own — but read
-this first, because it behaves like software from 2009, which is the point. (Its `bitcoin.exe` is
-byte-identical to v0.1.3’s, `c3f15fc5…`: nothing in the client changed, so nothing in the binary did.)
+`bitcoin-0.1.6.tar.gz` ships the actual client, and it will find the network on its own — but read
+this first, because it behaves like software from 2009, which is the point. (Its `bitcoin.exe`,
+`3ec69f64…`, is Bitcoin v0.1.3 with this chain's nine substitutions; until v0.1.5 the base was v0.1.1,
+`c3f15fc5…`. No consensus rule differs between them.)
 
 It has **no `-connect` and no `-addnode`**. Reading `mapArgs` in `ui.cpp`, the switches it honours are
 `/datadir /proxy /debug /dropmessages /loadblockindextest /printblockindex /gen /randsendtest`. But it
@@ -162,7 +163,7 @@ so the nickname falls back to a random value. There is no transport encryption, 
 `wallet.dat` is written in the clear. **Run it in an isolated VM.**
 
 ```
-verify first:  sha256  e6cf0b13ea1177733a46fbf263e83458f6fcdd03a9cd1b0a35f9528079c6adc4   # bitcoin-0.1.5.tar.gz
+verify first:  sha256  841520a18b429e6bd80b289c7cccb6a2daaaff4726b004d67dcb3d8cf570fbd8   # bitcoin-0.1.6.tar.gz
 then:          bitcoin.exe          # add /gen to mine
 ```
 

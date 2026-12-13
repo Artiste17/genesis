@@ -213,9 +213,10 @@
     <pre>python3 -m netnode --chain bitcoin --datadir ./data \
         --connect bitcoin.bitcoin-lab.org:18026</pre>
     <p class="lnk">
-      <a href="https://github.com/original-bitcoin-laboratory/genesis/tree/main/derivatives/bitcoin">source</a> ·
-      <a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/derivatives/bitcoin/bitcoin-v0.1.0.patch">patch</a> ·
+      <a href="https://github.com/original-bitcoin-laboratory/genesis/tree/main/derivatives/bitcoin-v013">source (v0.1.3 base)</a> ·
+      <a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/derivatives/bitcoin-v013/bitcoin-v0.1.3.patch">patch</a> ·
       <a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/derivatives/bitcoin/make_chain.py">compose it</a> ·
+      <a href="https://github.com/original-bitcoin-laboratory/genesis/tree/main/derivatives/bitcoin">source of block 0</a> ·
       <a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/docs/CHARTER.md">charter</a>
     </p>
   </section>
@@ -257,7 +258,63 @@ height 4  0000000097b1298a990e8f872e4acda48ace5274e99d2a5f9a483f183c1bd20c   8 A
     <a href="original.html">the original release, v0.1.3</a>.</p>
 
   <section class="chain">
-    <h2>Bitcoin-v0.1.5</h2>
+    <h2>Bitcoin-v0.1.6</h2>
+    <dl>
+      <dt>Date</dt>
+      <dd>13 December 2026</dd>
+
+      <dt>Download</dt>
+      <dd>
+        <a href="https://github.com/original-bitcoin-laboratory/genesis/releases/download/Bitcoin-v0.1.6/bitcoin-0.1.6.tar.gz">bitcoin-0.1.6.tar.gz</a><br>
+        <span style="opacity:.75">SHA256: 841520a18b429e6bd80b289c7cccb6a2daaaff4726b004d67dcb3d8cf570fbd8</span><br>
+        <a href="https://github.com/original-bitcoin-laboratory/genesis/releases/download/Bitcoin-v0.1.6/bitcoin-0.1.6.tar.gz.asc">.asc</a> &middot;
+        <a href="https://github.com/original-bitcoin-laboratory/genesis/releases/download/Bitcoin-v0.1.6/SHA256SUMS">SHA256SUMS</a> &middot;
+        <a href="https://github.com/original-bitcoin-laboratory/genesis/releases/download/Bitcoin-v0.1.6/SHA256SUMS.asc">SHA256SUMS.asc</a> &middot;
+        <a href="https://github.com/original-bitcoin-laboratory/genesis/releases/download/Bitcoin-v0.1.6/SHA256SUMS.slhdsa">SHA256SUMS.slhdsa</a> &middot;
+        <a href="https://github.com/original-bitcoin-laboratory/genesis/releases/download/Bitcoin-v0.1.6/bitcoin-0.1.6.tar.gz.ots">.ots</a>
+      </dd>
+
+      <dt>bitcoin.exe</dt>
+      <dd><span style="opacity:.75">SHA256: 3ec69f64ed2251d790ada1c96f60a7d54066daedd5c71850b001f24f8ff41fa7</span>
+        &nbsp;&mdash; rebuilt byte-identically on GitHub&rsquo;s runners (<span class="mono">reproducible.yml</span>, job <span class="mono">rebuild-v013</span>).</dd>
+
+      <dt>What changed</dt>
+      <dd><b>The base is now <a href="original.html">Bitcoin v0.1.3</a></b>, with the same nine substitutions
+        as before; until v0.1.5 they sat on the v0.1.1 tree. Ten lines in three files differ from the
+        v0.1.3 release. No consensus rule changed: the files that decide whether a block or a script is
+        valid are byte-identical, and <span class="mono">main.cpp</span> differs by one <span class="mono">printf</span>
+        (<a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/docs/V010_TO_V013.md">every change</a>).
+        The version on the wire is <span class="mono">103</span>; nothing in the client branches on a peer&rsquo;s
+        version except a check for 0, so v0.1.6 and earlier releases exchange the same messages.
+        The IRC thread now retries after a failure instead of stopping.</dd>
+
+      <dt>Checked first</dt>
+      <dd>The whole chain, heights 0&ndash;1,989, replayed into the new binary in isolation: every block
+        accepted and stored, byte-identically to the v0.1.5 binary&rsquo;s run. The conformance corpus:
+        136/136 scripts, 13/13 signatures, 25/25 block cases.
+        <a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/r5-findings/2026-12-13-v013-rebase/FINDINGS.md">Findings</a>.</dd>
+
+      <dt>Source manifest</dt>
+      <dd><a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/manifests/CLIENT_SOURCE_MANIFEST.json">CLIENT_SOURCE_MANIFEST.json</a>
+        (sha256 <span class="mono">328392c8&hellip;</span>), signed by the genesis key:
+        <a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/manifests/CLIENT_SOURCE_MANIFEST.json.secp256k1">signature</a>.
+        The source that built block 0 keeps its own signed manifest.</dd>
+
+      <dt>Rebuild it</dt>
+      <dd><pre style="margin-top:4px;font-size:11px;line-height:1.6">bash scripts/fetch-artifacts.sh
+unrar x artifacts/v013/bitcoin-0.1.3.rar extracted/bitcoin-0.1.3/
+python3 derivatives/bitcoin/make_chain.py --base v0.1.3
+SRC=$PWD/derivatives/bitcoin-v013/src OUTDIR=$PWD/out bash derivatives/build-reconstruction/full_build_wsl.sh</pre></dd>
+
+      <dt>Post-quantum</dt>
+      <dd>SHA256SUMS carries an <b>SLH-DSA-SHA2-128s</b> counter-signature beside the OpenPGP one &mdash;
+        <a href="PQ-COUNTERSIGNING.md">how to check it</a>.</dd>
+    </dl>
+    <pre>gpg --verify SHA256SUMS.asc SHA256SUMS &amp;&amp; sha256sum -c SHA256SUMS</pre>
+  </section>
+
+  <section class="chain">
+    <h2>Bitcoin-v0.1.5 <span style="opacity:.6;font-size:.7em">— superseded by v0.1.6</span></h2>
     <dl>
       <dt>Date</dt>
       <dd>10 August 2026</dd>
@@ -590,7 +647,7 @@ ots    verify  IDENTITY-MANIFEST.txt.ots</pre></dd>
     <span class="lf-h" id="lf-jan">jan09x&nbsp;—</span> ·
     <span class="lf-h" id="lf-nov">nov08x&nbsp;—</span></span></p>
   <p class="lf-links">
-    <a href="https://github.com/original-bitcoin-laboratory/genesis/releases/tag/Bitcoin-v0.1.5">Bitcoin-v0.1.5</a> ·
+    <a href="https://github.com/original-bitcoin-laboratory/genesis/releases/tag/Bitcoin-v0.1.6">Bitcoin-v0.1.6</a> ·
     <a href="https://github.com/original-bitcoin-laboratory/genesis/releases/tag/v0.9.0-experimental">v0.9.0-experimental</a> ·
     <a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/docs/VERIFY_RELEASES.md">source · verify</a> ·
     <a href="parthod0x-signing-key.asc" title="ed25519 release-signing key">key B128&nbsp;526A…B78C&nbsp;F1DA</a>
