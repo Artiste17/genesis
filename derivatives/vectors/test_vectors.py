@@ -41,3 +41,35 @@ def test_oracle_value_sums_wrap_as_int64():
     each = 0x7FFFFFFFFFF85EE0   # 9223372036854275808 (corrected 29 Oct 2026 from a float rendering)
     assert vv.value_out({"vout": [{"value": each}, {"value": each}]}) == -1000000
     assert vv.i64(2**63) == -(2**63) and vv.i64(2**63 - 1) == 2**63 - 1
+
+
+def _window_chain(times, nbits, pow_limit=0x1d00ffff):
+    """A Chain2009 index holding only a 2016-block window: heights 0..2015 with the given times and nBits."""
+    sys.path.insert(0, str(HERE))
+    import verify_vectors as vv
+    c = vv.Chain2009(pow_limit, b"\x00" * 32)
+    prev = None
+    for h, t in enumerate(times):
+        key = h.to_bytes(32, "little")
+        c.index[key] = {"height": h, "prev": prev, "time": t, "bits": nbits, "main": True}
+        prev = key
+    return c, prev
+
+
+def test_chain_retarget_matches_every_retarget_vector():
+    """The chain validator's retarget (used by replay.py past height 2015) agrees with retarget.json."""
+    import json
+    d = json.loads((HERE / "retarget.json").read_text(encoding="utf-8"))
+    for v in d["vectors"]:
+        w = v["window"]
+        times = [w["t0"] + i * w["spacing"] for i in range(w["count"])]
+        if w["last_override"] is not None:
+            times[-1] = w["last_override"]
+        times = times[-2016:]
+        c, last = _window_chain(times, int(v["old_nbits"], 16), int(d["constants"]["bnProofOfWorkLimit_nbits"], 16))
+        assert f"0x{c.next_work_required(last):08x}" == v["new_nbits"], v["label"]
+
+
+def test_chain_keeps_nbits_off_the_boundary():
+    c, last = _window_chain([1_000_000 + 600 * i for i in range(2015)], 0x1c0ffff0)
+    assert c.next_work_required(last) == 0x1c0ffff0                   # the next block, height 2015, is not on a boundary

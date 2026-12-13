@@ -28,6 +28,8 @@ COIN = 100_000_000
 COINBASE_MATURITY = 100          # main.h:20
 MAX_SIZE = 0x02000000            # main.h:17
 N_MEDIAN_TIME_SPAN = 11          # main.h nMedianTimeSpan
+N_TARGET_TIMESPAN = 14 * 24 * 60 * 60            # main.cpp nTargetTimespan (two weeks)
+N_INTERVAL = N_TARGET_TIMESPAN // (10 * 60)      # main.cpp nInterval = nTargetTimespan / nTargetSpacing = 2016
 POW_LIMIT_2009_NBITS = 0x1D00FFFF
 
 
@@ -592,9 +594,18 @@ class Chain2009:
         if prev is None:
             return get_compact(self.pow_limit)
         e = self.index[prev]
-        if (e["height"] + 1) % 2016 != 0:
-            return e["bits"]                       # only every 2016 blocks; the corpus stays below that
-        raise Unsupported("retarget boundary reached; retarget.json covers that arithmetic")
+        if (e["height"] + 1) % N_INTERVAL != 0:
+            return e["bits"]                       # only every 2016 blocks (main.cpp GetNextWorkRequired)
+        # The retarget, as v0.1 computes it and as check_retarget() tests it against retarget.json: walk back
+        # nInterval-1 blocks (2015 intervals, the original off-by-one), clamp the span to [T/4, 4T], scale the
+        # last target by span/T, cap at the proof-of-work limit, and re-encode.
+        first = prev
+        for _ in range(N_INTERVAL - 1):
+            first = self.index[first]["prev"]
+        span = e["time"] - self.index[first]["time"]
+        span = max(N_TARGET_TIMESPAN // 4, min(N_TARGET_TIMESPAN * 4, span))
+        old, _, _ = set_compact(e["bits"])
+        return get_compact(min(old * span // N_TARGET_TIMESPAN, self.pow_limit))
 
     def subsidy(self, best_height: int) -> int:
         return (50 * COIN) >> (max(best_height, 0) // 210000)   # GetBlockValue uses nBestHeight (main.cpp:675)
