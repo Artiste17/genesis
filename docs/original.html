@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>The original release, v0.1.3 — Original Bitcoin Laboratory</title>
+<link rel="canonical" href="https://bitcoin-lab.org/original.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Original Bitcoin Laboratory">
+<meta property="og:url" content="https://bitcoin-lab.org/original.html">
+<meta property="og:title" content="The original release: Bitcoin v0.1.3">
+<meta property="og:description" content="The latest Bitcoin release whose bytes match SourceForge's own 2009 record, whose code carries only Satoshi Nakamoto's MIT notice, and which predates any shared version control. Its unmodified program accepts every real block of 2009.">
+<meta name="twitter:card" content="summary">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath d=%27M8 1l7 7-7 7-7-7z%27 fill=%27%23c9a75f%27/%3E%3C/svg%3E">
+<meta name="description" content="The latest Bitcoin release whose bytes match SourceForge's own 2009 record, whose code carries only Satoshi Nakamoto's MIT notice, and which predates any shared version control. Its unmodified program accepts every real block of 2009.">
+<style>
+  :root{
+    --ground:#0e1316; --panel:#151d22; --panel-2:#11181c;
+    --ink:#e7eaec; --ink-dim:#93a0a7; --ink-faint:#5f6d74;
+    --line:#222e34; --line-strong:#2f3d44;
+    --brass:#c9a75f; --brass-ink:#0e1316; --fill:#4c7186; --focus:#7fb2c8;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Code","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme:light){:root{
+    --ground:#f3f5f2; --panel:#ffffff; --panel-2:#f7f9f6;
+    --ink:#18211f; --ink-dim:#4f5c60; --ink-faint:#859295;
+    --line:#e0e5e0; --line-strong:#cfd6d0; --brass:#9a7726; --brass-ink:#fffdf7; --fill:#5a8298; --focus:#2f6b85; }}
+  :root[data-theme="dark"]{
+    --ground:#0e1316; --panel:#151d22; --panel-2:#11181c; --ink:#e7eaec; --ink-dim:#93a0a7; --ink-faint:#5f6d74;
+    --line:#222e34; --line-strong:#2f3d44; --brass:#c9a75f; --brass-ink:#0e1316; --fill:#4c7186; --focus:#7fb2c8; }
+  :root[data-theme="light"]{
+    --ground:#f3f5f2; --panel:#ffffff; --panel-2:#f7f9f6; --ink:#18211f; --ink-dim:#4f5c60; --ink-faint:#859295;
+    --line:#e0e5e0; --line-strong:#cfd6d0; --brass:#9a7726; --brass-ink:#fffdf7; --fill:#5a8298; --focus:#2f6b85; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:860px;margin:0 auto;padding:clamp(28px,6vw,68px) clamp(16px,4vw,28px) 72px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--brass);margin:0 0 16px}
+  .eyebrow a{color:inherit;text-decoration:none;border:0}
+  .eyebrow a:hover{color:var(--ink)}
+  h1{font-family:var(--mono);font-weight:700;font-size:clamp(26px,5.2vw,40px);line-height:1.1;letter-spacing:-.01em;margin:0 0 18px;text-wrap:balance}
+  .lede{font-size:clamp(16px,2.5vw,19px);color:var(--ink-dim);max-width:none;margin:0}
+  .lede b{color:var(--ink);font-weight:600}
+  h2{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);margin:40px 0 10px;font-weight:600}
+  .wrap p{margin:0 0 12px;max-width:none}
+  .wrap b{color:var(--ink);font-weight:600}
+  a{color:var(--focus);text-decoration:none;border-bottom:1px solid var(--line-strong)}
+  a:hover{color:var(--brass);border-color:var(--brass)}
+  .mono{font-family:var(--mono);font-size:.92em;color:var(--ink-dim);overflow-wrap:anywhere}
+  .chain{margin-top:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+    font-family:var(--mono);font-size:12.5px;line-height:1.7;color:var(--ink-dim);white-space:pre-wrap;overflow-wrap:anywhere}
+  .chain b{color:var(--brass)}
+  .chain i{font-style:normal;color:var(--ink-faint)}
+  .wrap ul{margin:0 0 12px;padding-left:1.2em;max-width:none}
+  .wrap li{margin:0 0 6px}
+  .note{margin-top:30px;font-size:12.5px;color:var(--ink-faint);max-width:none;line-height:1.6}
+  .cmp{width:100%;max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-top:12px}
+  .cmp table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+  .cmp th,.cmp td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  .cmp thead th{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--brass);background:var(--panel-2)}
+  .cmp tbody th{font-family:var(--mono);font-size:11.5px;color:var(--ink);font-weight:600;white-space:nowrap;width:1%}
+  .cmp td{color:var(--ink-dim);font-size:13px;overflow-wrap:anywhere}
+  .cmp tr:last-child th,.cmp tr:last-child td{border-bottom:0}
+  .cmp .sel th,.cmp .sel td{color:var(--brass)}
+  @media(max-width:560px){.cmp tbody th{white-space:normal;width:auto}}
+  @media(max-width:560px){.cmp::after{content:"scroll sideways \2192";display:block;font:11px/1.4 var(--mono,monospace);letter-spacing:.06em;color:var(--ink-faint);padding:6px 12px 2px;border-top:1px solid var(--line)}}
+</style>
+
+<div class="wrap">
+  <p class="eyebrow"><a href="/" title="Home — Original Bitcoin Laboratory">◆ Original Bitcoin Laboratory</a> · the original release</p>
+  <h1>The original release: Bitcoin v0.1.3</h1>
+  <p class="lede">Of the Bitcoin releases whose bytes anyone can still check against a record made in 2009,
+    <b>v0.1.3 of 13 January 2009</b> is the latest that carries <b>only Satoshi Nakamoto's MIT notice</b> and
+    predates any shared version control. <b>Its program, unmodified, accepts every real block of 2009.</b>
+    Every statement on this page is re-checked by a script in
+    <a href="https://github.com/original-bitcoin-laboratory/original">original-bitcoin-laboratory/original</a>.</p>
+
+  <div class="chain"><b>archive</b>       bitcoin-0.1.3.rar   2,127,418 bytes
+              md5    9a73e0826d5c069091600ca295c6d224   <i>as SourceForge recorded it in 2009</i>
+              sha256 3d73b1a80ce775e0cec7f9476644a6bf9b361e99567fd143807ad1d1c81b1756
+<b>released</b>      2009-01-13 16:58:39 UTC   <i>SourceForge's row for v0.1.3</i>
+<b>version</b>       103   <i>src/serialize.h</i>
+<b>block 0</b>       000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f   <i>rebuilt from src/main.cpp</i></div>
+
+  <h2>How it is chosen</h2>
+  <p>The rule is mechanical: <b>the latest release that passes all six gates</b>. The candidates are read from the
+    record itself, not from a list we wrote.</p>
+  <div class="cmp">
+    <table>
+      <thead><tr><th>gate</th><th>what is checked</th></tr></thead>
+      <tbody>
+      <tr><th>G1 bytes</th><td>Size and MD5 equal the row SourceForge's file API published, as the Internet Archive captured it on 28 November 2009.</td></tr>
+      <tr><th>G2 label</th><td>The version in <span class="mono">src/serialize.h</span> equals the release number (0.1.N → 100+N).</td></tr>
+      <tr><th>G3 version control</th><td>Released before revision 1 of the project's SourceForge SVN repository (30 August 2009), as Software Heritage archives it.</td></tr>
+      <tr><th>G4 binary</th><td>The shipped <span class="mono">bitcoin.exe</span> was built after block 0's timestamp and before the release time.</td></tr>
+      <tr><th>G5 notice</th><td>Every code file carries the notice <span class="mono">Copyright (c) 2009 Satoshi Nakamoto</span> with the MIT licence and no other copyright line, or falls in a declared class checked on its bytes.</td></tr>
+      <tr><th>G6 genesis</th><td>The constants in <span class="mono">src/main.cpp</span> rebuild mainnet block 0 and meet its proof-of-work target.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>The candidates</h2>
+  <div class="cmp">
+    <table>
+      <thead><tr><th>release</th><th>result</th></tr></thead>
+      <tbody>
+      <tr><th>v0.1.0 · 8 Jan 2009</th><td>No copy matches any record. SourceForge's v0.1.0 row lists the same bytes as v0.1.3, whose contents say version 103: it fails G2.</td></tr>
+      <tr><th>"bitcoin-0.1.0" archive</th><td>The archive widely distributed under that name is v0.1.1: its <span class="mono">serialize.h</span> says 101, and its program was built on 10 January 2009, 23:16 UTC. It matches no row of the 2009 record: it fails G1.</td></tr>
+      <tr><th>v0.1.2 · 11 Jan 2009</th><td>In the record; no copy matching it is held.</td></tr>
+      <tr class="sel"><th>v0.1.3 · 13 Jan 2009</th><td>Passes all six gates. Selected.</td></tr>
+      <tr><th>v0.1.5 · 4 Feb 2009</th><td>In the record (2,139,348 bytes, MD5 8d5c12b3b52eb03dbc9ebad08ab91816) and released before version control began. No copy matching it is held; a search of every Internet Archive capture under SourceForge's 2009 download paths, on 13 December 2026, found the listing page and not the file. A matching copy would be selected under the same rule.</td></tr>
+      <tr><th>v0.2 and later</th><td>Released after SVN revision 1, which another account committed: outside G3.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>What the release holds</h2>
+  <p><b>30 files carry the notice</b>: every <span class="mono">.cpp</span> and <span class="mono">.h</span> file except two,
+    both makefiles, both readme files and both copies of <span class="mono">license.txt</span>. They are kept byte for
+    byte, line endings included, in <span class="mono">release/v0.1.3/</span> of the repository.</p>
+  <p><b>18 files do not</b>, and each is accounted for on its bytes:</p>
+  <ul>
+    <li><span class="mono">sha.cpp</span> and <span class="mono">sha.h</span>: public domain, from the Crypto++ library, pinned by hash.</li>
+    <li><span class="mono">bitcoin.exe</span>, <span class="mono">libeay32.dll</span>, <span class="mono">mingwm10.dll</span>: compiled; their own strings identify OpenSSL 0.9.8h, Berkeley DB 4.7.25, wxWidgets and the MinGW runtime.</li>
+    <li>The resource script, the interface project file and 11 images.</li>
+  </ul>
+
+  <h2>The original program, given the real chain of 2009</h2>
+  <p>On 13 December 2026 the release's own <span class="mono">bitcoin.exe</span>, unmodified, ran under Wine on a machine
+    with no network but loopback, and was given the real blocks from block 0 to block 32,489, the last block of 2009.
+    The blocks came from the Bitcoin network itself, anchored by every header to the tip at the time: each links to
+    its parent, meets its target, follows the difficulty rule and the median-time rule.</p>
+  <div class="chain"><b>program</b>       bitcoin.exe   sha256 72906601a2ca1de16b3b1cf2760f37969397781f6d46e3b767832d27470040ee
+<b>blocks given</b>  heights 0–32,489   last 00000000827b23e7fcdd7fd189c7c61224542d98921e5f6a28e9e5b777b9db69
+<b>its block file</b> 32,490 records: exactly those blocks, each once, byte for byte
+<b>its log</b>       the real block named at every height from 0 to 32,489</div>
+
+  <h2>Check it yourself</h2>
+  <p>Python 3.9 or later and 7-Zip with its RAR codec:</p>
+  <div class="chain">git clone https://github.com/original-bitcoin-laboratory/original
+cd original
+python tools/fetch.py     <i># the archive, kept only if it matches the 2009 record</i>
+python tools/verify.py    <i># the six gates; exit 0 when a release is selected</i>
+python tools/test_verify.py</div>
+  <p style="margin-top:12px">The replay is in <span class="mono">replay/</span> of the same repository, with its own
+    instructions and its verdict, <span class="mono">RESULT.json</span>.</p>
+
+  <p class="note">"Satoshi Nakamoto" is the name under which this release was published, as its notice states. The release
+    carries no key signature.</p>
+</div>
+
+<!-- shared provenance footer -->
+<script data-goatcounter="https://parthod0x.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script defer src="https://analytics.bitcoin-lab.org/script.js" data-website-id="9085ed4e-a489-4600-9d9c-1926c9b917d5"></script>
+<script src="analytics.js"></script>
+<footer class="lab-footer" aria-label="provenance and license">
+  <div class="lf-brand"><a href="/" title="Home — Original Bitcoin Laboratory" style="color:inherit;text-decoration:none;border:0">◆ Original Bitcoin Laboratory</a></div>
+  <p class="lf-anchor">Anchored to block <b>0</b> · 3 January 2009 ·
+    <span class="lf-h">000000000019d668…0a8ce26f</span><span class="lf-tips" hidden> ·
+    live lab chains: <span class="lf-h" id="lf-btc">bitcoin&nbsp;—</span> ·
+    <span class="lf-h" id="lf-jan">jan09x&nbsp;—</span> ·
+    <span class="lf-h" id="lf-nov">nov08x&nbsp;—</span></span></p>
+  <p class="lf-links">
+    <a href="https://github.com/original-bitcoin-laboratory/genesis/releases/tag/Bitcoin-v0.1.5">Bitcoin-v0.1.5</a> ·
+    <a href="https://github.com/original-bitcoin-laboratory/genesis/releases/tag/v0.9.0-experimental">v0.9.0-experimental</a> ·
+    <a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/docs/VERIFY_RELEASES.md">source · verify</a> ·
+    <a href="parthod0x-signing-key.asc" title="ed25519 release-signing key">key B128&nbsp;526A…B78C&nbsp;F1DA</a>
+    <a href="https://keys.openpgp.org/search?q=B128526AF85AE4A8F22B949FB0145F74B78CF1DA"
+       title="the same key from a keyserver, so the key and the release do not come from one host">keyserver</a>
+  </p>
+  <p class="lf-related">Related · <a href="https://satoshioncha.in">Satoshi On-Chain</a> — the verifiable
+    footprint of the original Satoshi · <a href="https://bitcoinwhitepaper.online">The Bitcoin Whitepaper</a> —
+    which version is which, and how to check. &middot; <a href="/docs.html">all documents</a><br>Three remits: <i>the code</i>, <i>the footprint</i>, <i>the document</i>.</p>
+    <p class="lf-legal">MIT © 2026 <a href="https://github.com/original-bitcoin-laboratory">parthod0x</a>
+    · experimental laboratory research, in progress · statistical, machine-verifiable findings, no conclusions beyond them
+    · <b>NOT money</b>, not advice · no warranty</p>
+  <p><a href="https://github.com/original-bitcoin-laboratory/genesis/blob/main/RIGHTS.md">Rights, sourcing &amp; corrections</a> — independent research; not affiliated with any party; not financial advice.</p>
+</footer>
+<style>
+  .lab-footer{max-width:860px;margin:56px auto 40px;padding:20px clamp(16px,4vw,28px) 0;
+    border-top:1px solid var(--line,#2a2a2a);font-family:var(--mono,ui-monospace,monospace);
+    font-size:12px;line-height:1.75;color:var(--ink-faint,#8a8a8a);text-align:center}
+  .lab-footer .lf-related{margin:6px 0 0}
+  .lab-footer .lf-related i{font-style:italic;opacity:.85}
+  .lab-footer .lf-brand{letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim,#b0b0b0);
+    font-size:11px;margin-bottom:10px}
+  .lab-footer p{margin:3px 0}
+  .lab-footer .lf-h{color:var(--ink-dim,#b0b0b0)}
+  .lab-footer b{color:var(--brass,#c79a3a);font-weight:600}
+  .lab-footer a{color:var(--ink-faint,#8a8a8a);text-decoration:none;
+    border-bottom:1px solid var(--line-strong,#3a3a3a)}
+  .lab-footer a:hover{color:var(--ink,#e8e8e8);border-color:var(--brass,#c79a3a)}
+</style>
+<script>
+  (function () {
+    var S = "https://raw.githubusercontent.com/original-bitcoin-laboratory/genesis/status/status.json";
+    fetch(S, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.chains) return;
+      var j = d.chains.jan09x, n = d.chains.nov08x, b = d.chains.bitcoin, any = false;
+      if (j && typeof j.height === "number") { document.getElementById("lf-jan").textContent = "jan09x #" + j.height.toLocaleString(); any = true; }
+      if (n && typeof n.height === "number") { document.getElementById("lf-nov").textContent = "nov08x #" + n.height.toLocaleString(); any = true; }
+      if (b && typeof b.height === "number") { var e = document.getElementById("lf-btc"); if (e) e.textContent = "bitcoin #" + b.height.toLocaleString(); any = true; }
+      if (any) { var t = document.querySelector(".lab-footer .lf-tips"); if (t) t.hidden = false; }
+    }).catch(function () {});
+  })();
+</script>
+</html>

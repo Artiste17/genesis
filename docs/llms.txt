@@ -47,6 +47,22 @@ python make_chain.py --check                  the 2026 tree is the 2009 tree plu
                                               published patch, and nothing else
 ```
 
+## The baseline: v0.1.3
+
+Of the Bitcoin releases whose bytes match a record made in 2009, v0.1.3 (13 January 2009) is the
+latest that carries only Satoshi Nakamoto's MIT notice and predates any shared version control.
+Its unmodified program accepts every real block of 2009. Page: https://bitcoin-lab.org/original.html
+Repository: https://github.com/original-bitcoin-laboratory/original
+
+```
+bitcoin-0.1.3.rar  2,127,418 bytes  md5 9a73e0826d5c069091600ca295c6d224 (SourceForge, 2009)
+                   sha256 3d73b1a80ce775e0cec7f9476644a6bf9b361e99567fd143807ad1d1c81b1756
+python tools/fetch.py && python tools/verify.py     the six gates; exit 0 when selected
+```
+
+The archive distributed as "bitcoin-0.1.0" is v0.1.1 (serialize.h VERSION 101; built 10 Jan 2009)
+and matches no 2009 record.
+
 ## Scope
 
 Experimental laboratory research, in progress and expected to change. It reports what published,
