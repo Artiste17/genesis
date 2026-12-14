@@ -29,11 +29,13 @@ from __future__ import annotations
 
 import array
 import asyncio
+import ipaddress
 import os
 import pathlib
 import random
 import socket
 import sys
+import time
 import zlib
 
 _HERE = pathlib.Path(__file__).resolve().parent
@@ -63,6 +65,50 @@ MAX_ADDRS_PER_MSG = 20
 MAX_INBOUND = 64                 # cap inbound connections (connection-flood DoS)
 MAX_KNOWN_ADDRS = 1024           # cap the gossiped peer table (addr-flood / poisoning)
 MAX_OUTBOUND_PER_GROUP = 2       # cap outbound dials per /16 (anti-eclipse: not all peers in one subnet)
+FRESH_BLOCK_SECONDS = 86400      # a received block this recent is logged with the peer that sent it
+
+
+def is_loopback(host: str) -> bool:
+    """127.0.0.0/8, ::1 (also as ::ffff:127.x), the unspecified address, or `localhost`.
+
+    ⛔ Found 14 Dec 2026: both public Bitcoin (2026) nodes had dialled 127.0.0.1:18026 -- THEMSELVES --
+    within the same second, and stored it in peers.json, because a remote peer gossiped its own
+    loopback address. An address like this names the sender's machine. Learned from a REMOTE peer it
+    is neither that peer nor anything we can reach; learned from a peer that is itself on loopback
+    (a local multi-node test) it is a real local node, so that case is kept."""
+    if host == "localhost":
+        return True
+    try:
+        ip = ipaddress.ip_address(host.split("%", 1)[0])
+    except ValueError:
+        return False
+    if ip.version == 6 and ip.ipv4_mapped:
+        ip = ip.ipv4_mapped
+    return ip.is_loopback or ip.is_unspecified
+
+
+def peer_host(writer) -> str:
+    try:
+        pn = writer.get_extra_info("peername")
+    except Exception:
+        pn = None
+    if not pn:
+        return ""
+    h = str(pn[0])
+    return h[7:] if h.startswith("::ffff:") else h
+
+
+def peer_label(writer) -> str:
+    """`ip:port` of the other end, for the log. The node used to log 'peer dropped' and nothing
+    else about a peer, so on 14 Dec 2026 it could not say which peer had delivered two blocks."""
+    h = peer_host(writer)
+    if not h:
+        return "?"
+    try:
+        port = writer.get_extra_info("peername")[1]
+    except Exception:
+        port = "?"
+    return f"[{h}]:{port}" if ":" in h else f"{h}:{port}"
 PEERS_SAVE_INTERVAL = 60.0       # persist the peer table this often (+ on stop)
 RESYNC_INTERVAL = 30.0           # self-healing sync watchdog: `getblocks` is otherwise sent only at
                                  # handshake and on an orphan, so a node that ends up with a gap (orphans
@@ -361,6 +407,13 @@ class Node:
                     pass
             fams = {s.family.name for s in self._server.sockets}
             self._log(f"listening on {bind}:{self.port}" + (f" ({'+'.join(sorted(fams))})" if dual else ""))
+        if self.port:
+            stale = [a for a in self.peers.addrs() if a[1] == self.port and is_loopback(a[0])]
+            for a in stale:
+                self.peers.tried.pop(a, None)
+                self.peers.new.pop(a, None)
+            if stale:
+                self._log(f"forgot {len(stale)} stored loopback address(es) on our own port -- that is us")
         for host, port in connect:
             self._dial(host, port)
         for host, port in self.peers.sample(self.max_peers, exclude=set(connect),
@@ -399,6 +452,7 @@ class Node:
             writer.close()
             return
         self._inbound_count += 1
+        self._log(f"connected in from {peer_label(writer)}")
         try:
             await self._session(reader, writer, initiate=False)
         finally:
@@ -406,6 +460,8 @@ class Node:
 
     async def _is_self(self, host, port) -> bool:
         """True if (host, port) resolves to us -- catches the hostname form of our own address."""
+        if self.port and int(port) == self.port and is_loopback(host):
+            return True                              # nothing else can listen on our port here
         if not self._self_ids:
             return False
         if (host, int(port)) in self._self_ids:
@@ -505,6 +561,8 @@ class Node:
     async def _session(self, reader, writer, initiate):
         self._writers.add(writer)
         misbehavior = 0
+        peer = peer_label(writer)
+        remote_is_loopback = is_loopback(peer_host(writer))
         loop = asyncio.get_event_loop()
         window_start, msgs = loop.time(), 0
         try:
@@ -528,6 +586,8 @@ class Node:
                 elif command == "addr":
                     fresh = []
                     for host, port in self._dec_addrs(payload):
+                        if is_loopback(host) and not remote_is_loopback:
+                            continue                 # the sender's own machine, not a route for us
                         if self._learn_addr((host, port)):   # bounded peer table
                             fresh.append((host, port))
                         self._dial(host, port)       # auto-connect (capped, dedup, non-self)
@@ -583,9 +643,9 @@ class Node:
                 else:
                     misbehavior += 1
         except (WireError, ConnectionError, OSError) as e:
-            self._log(f"peer dropped: {e}")
+            self._log(f"peer dropped {peer}: {e}")
         except Exception as e:      # malformed/adversarial payload (bad parse) — drop the peer, never crash the node
-            self._log(f"peer dropped (bad message): {e!r}")
+            self._log(f"peer dropped {peer} (bad message): {e!r}")
         finally:
             self._writers.discard(writer)
             try:
@@ -611,22 +671,28 @@ class Node:
     async def _on_block(self, raw: bytes, origin) -> int:
         ok, reason = validate_block(raw, self.chain, self.cfg.rules, self.min_bits)  # context-free (struct/merkle/difficulty)
         if not ok:
-            self._log(f"reject block: {reason}")
+            self._log(f"reject block from {peer_label(origin)}: {reason}")
             return 5
         status, h = self.chain.process_block(raw)
+        fresh = len(raw) >= 80 and time.time() - int.from_bytes(raw[68:72], "little") < FRESH_BLOCK_SECONDS
         if status in ("accepted", "orphan"):
             self.store.append(raw)
         if status == "accepted":
             self.state.activate_best()               # full UTXO/tx validation of the active chain
             if h in self.state.invalid:              # indexed by PoW but fails full validity
-                self._log(f"block {h[::-1].hex()[:12]} failed full validation")
+                self._log(f"block {h[::-1].hex()[:12]} from {peer_label(origin)} failed full validation")
                 return 5
+            if fresh:                                 # a new block, not a historical sync page
+                self._log(f"block {h[::-1].hex()[:16]} from {peer_label(origin)} -- "
+                          f"tip now height={self.height} {self.tip[::-1].hex()[:16]}")
             self.mempool.reconcile(self.state.utxo, self.state.height)   # drop mined/conflicting txs
             if self.height % 100 == 0:                 # one copy-able line per hundred blocks
                 self._log(f"synced to height {self.height}, tip {self.tip[::-1].hex()}")
             await self._announce([(MSG_BLOCK, h)], exclude=origin)
             return 0
         if status == "orphan":
+            if fresh:
+                self._log(f"orphan block {h[::-1].hex()[:16]} from {peer_label(origin)} -- asking for its parents")
             root = self.chain.get_orphan_root(h)
             await self._send(origin, "getblocks",
                              locator_payload(self.state.get_locator(), root))
