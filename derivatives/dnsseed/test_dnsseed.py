@@ -129,7 +129,7 @@ async def _crawl_scenario(datadir):
     port = node.port
     reachable, addrs = await probe("127.0.0.1", port, cfg.magic, timeout=2.0)
     wrong, _ = await probe("127.0.0.1", port, b"ZZZZ", timeout=1.5)   # wrong chain magic
-    crawler = Crawler(cfg.magic, cfg.port, [("127.0.0.1", port)])
+    crawler = Crawler(cfg.magic, cfg.port, [("127.0.0.1", port)], public_only=False)   # local test: loopback is the network
     healthy = await crawler.crawl_once()
     await node.stop()
     return reachable, addrs, wrong, ("127.0.0.1", port) in healthy
@@ -141,3 +141,35 @@ def test_crawler_finds_reachable_nodes_and_rejects_wrong_magic(tmp_path):
     assert any(h == "127.0.0.1" for h, _p in addrs)                # harvested its gossiped address
     assert wrong is False                                          # wrong magic → not counted reachable
     assert healthy is True                                         # crawl marked it healthy
+
+
+def test_a_public_seed_neither_learns_nor_serves_loopback_or_private_addresses():
+    """14 Dec 2026: seed.bitcoin-lab.org answered 127.0.0.1. The crawler had learned it from gossip,
+    and from the seeder's own host it answered, so it was 'healthy' at every crawl."""
+    from crawler import is_public
+    for h in ("127.0.0.1", "::1", "10.1.2.3", "172.16.0.11", "192.168.1.5", "169.254.1.1",
+              "100.64.0.1", "0.0.0.0", "fe80::1", "fd00::1", "::ffff:127.0.0.1"):
+        assert not is_public(h), h
+    for h in ("143.110.255.205", "178.62.236.102", "2400:6180:100:d0:0:1:7141:b001"):
+        assert is_public(h), h
+    c = Crawler(b"TEST", 18009, [("143.110.255.205", 18009)])          # public_only by default
+    c.healthy = {("127.0.0.1", 18009), ("10.0.0.7", 18009), ("143.110.255.205", 18009),
+                 ("::1", 18009), ("2400:6180:100:d0:0:1:7141:b001", 18009)}
+    assert c.healthy_ips() == ["143.110.255.205"]
+    assert sorted(c.healthy_hosts()) == ["143.110.255.205", "2400:6180:100:d0:0:1:7141:b001"]
+
+
+def test_a_public_seed_does_not_learn_a_gossiped_loopback_address():
+    import crawler as cr
+    async def fake_probe(host, port, magic, timeout):
+        return True, [("127.0.0.1", 18009), ("192.168.0.9", 18009), ("178.62.236.102", 18009),
+                      ("seed.example.org", 18009)]
+    real = cr.probe
+    cr.probe = fake_probe
+    try:
+        c = Crawler(b"TEST", 18009, [("143.110.255.205", 18009)])
+        asyncio.run(c.crawl_once())
+    finally:
+        cr.probe = real
+    assert ("127.0.0.1", 18009) not in c.known and ("192.168.0.9", 18009) not in c.known
+    assert ("178.62.236.102", 18009) in c.known and ("seed.example.org", 18009) in c.known

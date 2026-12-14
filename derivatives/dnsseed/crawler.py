@@ -13,6 +13,7 @@ testable against any node. Evidence: NEW-EXP.
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import pathlib
 import sys
 
@@ -22,6 +23,23 @@ sys.path.insert(0, str(_HERE.parent / "p2p"))
 
 from p2p import version_payload                              # noqa: E402
 from wire import WireError, frame, read_message              # noqa: E402
+
+
+def is_public(host: str) -> bool:
+    """A globally routable IP address -- the only kind a public seed may hand out.
+
+    ⛔ Found 14 Dec 2026: seed.bitcoin-lab.org answered an A query with 127.0.0.1. A node had gossiped
+    its loopback address; the crawler added it to `known`; probed FROM THE SEEDER'S OWN HOST,
+    127.0.0.1:18009 is the local miner, so it answered and was marked healthy at every crawl -- and
+    every client resolving the seed name could be told to dial itself. Loopback, private, link-local,
+    CGNAT and reserved ranges name somebody's own network, never a route for a stranger."""
+    try:
+        ip = ipaddress.ip_address(host.split("%", 1)[0])
+    except ValueError:
+        return False
+    if ip.version == 6 and ip.ipv4_mapped:
+        ip = ip.ipv4_mapped
+    return ip.is_global
 
 
 def _decode_addrs(payload: bytes):
@@ -70,7 +88,8 @@ async def probe(host: str, port: int, magic: bytes, timeout: float = 5.0):
 
 class Crawler:
     def __init__(self, magic: bytes, default_port: int, seeds, *, max_known: int = 5000,
-                 timeout: float = 5.0):
+                 timeout: float = 5.0, public_only: bool = True):
+        self.public_only = public_only     # False only for local tests, where every node is loopback
         self.magic = magic
         self.default_port = default_port
         self.timeout = timeout
@@ -87,6 +106,8 @@ class Crawler:
             if reachable:
                 healthy.add(addr)
             for h, p in addrs:
+                if self.public_only and _is_ip(h) and not is_public(h):
+                    continue                 # a gossiped loopback/private address is not a route
                 if len(self.known) < self.max_known:
                     self.known.add((h, int(p) or self.default_port))
         self.healthy = healthy
@@ -96,7 +117,7 @@ class Crawler:
         """Distinct IPv4 hosts of healthy nodes (what an A-record seed hands out)."""
         seen, ips = set(), []
         for host, _port in sorted(self.healthy):
-            if host not in seen and _looks_ipv4(host):
+            if host not in seen and _looks_ipv4(host) and self._servable(host):
                 seen.add(host)
                 ips.append(host)
         return ips
@@ -106,10 +127,22 @@ class Crawler:
         so `A` gets the IPv4 peers and `AAAA` gets the IPv6 ones."""
         seen, out = set(), []
         for host, _port in sorted(self.healthy):
-            if host not in seen and (_looks_ipv4(host) or ":" in host):
+            if host not in seen and (_looks_ipv4(host) or ":" in host) and self._servable(host):
                 seen.add(host)
                 out.append(host)
         return out
+
+
+    def _servable(self, host: str) -> bool:
+        return is_public(host) if self.public_only else True
+
+
+def _is_ip(host: str) -> bool:
+    try:
+        ipaddress.ip_address(host.split("%", 1)[0])
+        return True
+    except ValueError:
+        return False
 
 
 def _looks_ipv4(host: str) -> bool:
