@@ -30,6 +30,9 @@ proof-of-work at difficulty 1        executed  64 of 64 blocks
 DIFFICULTY RETARGET                  NOT YET RUN
 ```
 
+> **14 December 2026:** it has run. Height 2016 kept `nBits 0x1d00ffff`; the evidence is in
+> [`bitcoin-findings/2026-12-14-first-retarget/`](../bitcoin-findings/2026-12-14-first-retarget/FINDINGS.md).
+
 **The retarget fires at height 2016** — `nTargetTimespan / nTargetSpacing` in `main.cpp`. Until a
 chain reaches that height, the code path has not executed outside a test harness.
 

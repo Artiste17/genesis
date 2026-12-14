@@ -402,3 +402,19 @@ checkpointed, not of the wallet's contents, and it is expected to vary between c
 reconciliation is therefore run every round rather than skipped when the sizes agree, and the later
 sets say so. **The sealed set is unedited**, and the sets for blocks 1168–1181 and 1182–1192 record
 the frequency rather than repeating the projection.
+
+---
+
+## 14 December 2026 — `2026-12-14-blocks1352-2019` says the relays did not yet hold height 2016; they do now
+
+**That set's `FINDINGS.md` says:**
+
+> *"⚠️ **On which chain.** Height 2016 is on the VM's chain. At the time of archiving the public relays
+> did not yet hold it."*
+
+**It was true when written, and it no longer describes the network.** At 15:45:36Z the same day
+both public nodes received the mining VM's blocks 1990–2019 and moved to that chain; the other
+miner's 1990–1991 became a side branch. Both nodes later served blocks 0–2016 byte-identical to the
+ones archived in [`2026-12-14-first-retarget/`](2026-12-14-first-retarget/FINDINGS.md), which records
+the retarget itself. Nothing in the sealed set is wrong, and it is unedited; this note records the
+later state beside it.

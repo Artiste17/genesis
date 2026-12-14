@@ -1,0 +1,64 @@
+BitcoinMiner:
+proof-of-work found  
+  hash: 00000000aa6f15a23908e431fcf66dededcf24415b787ddf9ab604a15e758beb  
+target: 00000000ffff0000000000000000000000000000000000000000000000000000
+CBlock(hash=00000000aa6f15, ver=1, hashPrevBlock=00000000b4030c, hashMerkleRoot=5b9c28, nTime=1797204121, nBits=1d00ffff, nNonce=1838785014, vtx=1)
+  CTransaction(hash=5b9c28, ver=1, vin.size=1, vout.size=1, nLockTime=0)
+    CTxIn(COutPoint(000000, -1), coinbase 04ffff001d0130)
+    CTxOut(nValue=50.00000000, scriptPubKey=0x42F48426735E25109D65A9)
+  vMerkleTree: 5b9c28 
+AddToWallet 5b9c28  new
+MainFrameRepaint()
+AddToBlockIndex: new best=00000000aa6f15  height=2015
+vWalletUpdated: 5b9c28 new
+RelayWalletTransactions()
+MainFrameRepaint()
+ProcessBlock: ACCEPTED
+sending: inv          (37 bytes)  
+sending: inv          (37 bytes)  
+  nActualTimespan = 11422746  before bounds
+
+
+
+GetNextWorkRequired RETARGET *****
+nTargetTimespan = 1209600    nActualTimespan = 4838400
+Before: 1d00ffff  00000000ffff0000000000000000000000000000000000000000000000000000
+After:  1d00ffff  00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+
+
+Running BitcoinMiner with 1 transactions in block
+  nActualTimespan = 11422746  before bounds
+
+
+
+GetNextWorkRequired RETARGET *****
+nTargetTimespan = 1209600    nActualTimespan = 4838400
+Before: 1d00ffff  00000000ffff0000000000000000000000000000000000000000000000000000
+After:  1d00ffff  00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+
+
+Running BitcoinMiner with 1 transactions in block
+BitcoinMiner:
+proof-of-work found  
+  hash: 00000000728e3385d6215e189a9dce10f177f66f4f45b375604b73158b3d5071  
+target: 00000000ffff0000000000000000000000000000000000000000000000000000
+CBlock(hash=00000000728e33, ver=1, hashPrevBlock=00000000aa6f15, hashMerkleRoot=8f4fd2, nTime=1797212069, nBits=1d00ffff, nNonce=3534648682, vtx=1)
+  CTransaction(hash=8f4fd2, ver=1, vin.size=1, vout.size=1, nLockTime=0)
+    CTxIn(COutPoint(000000, -1), coinbase 04ffff001d0132)
+    CTxOut(nValue=50.00000000, scriptPubKey=0xE4E474C015B1619684191D)
+  vMerkleTree: 8f4fd2 
+  nActualTimespan = 11422746  before bounds
+
+
+
+GetNextWorkRequired RETARGET *****
+nTargetTimespan = 1209600    nActualTimespan = 4838400
+Before: 1d00ffff  00000000ffff0000000000000000000000000000000000000000000000000000
+After:  1d00ffff  00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+AddToWallet 8f4fd2  new
+MainFrameRepaint()
+AddToBlockIndex: new best=00000000728e33  height=2016
+vWalletUpdated: 8f4fd2 new
+RelayWalletTransactions()
+MainFrameRepaint()
+ProcessBlock: ACCEPTED
