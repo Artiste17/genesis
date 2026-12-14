@@ -196,6 +196,13 @@ v0.8.0-exp.      all FIVE assets      blocks 970201 + 970202   2026-10-06 16:38:
                  -- each proof walked from the file's sha256 to the block's merkle root and
                     compared against the chain, 6 October 2026
 
+Bitcoin-v0.1.6   all FIVE assets, and the client-source manifest with its genesis-key signature
+                 blocks 980044, 980057, 980082   2026-12-13 22:36:48 / 2026-12-14 00:07:11 / 04:48:55 UTC
+                 980044 merkle root 16a205a2a9e9facc… (block 0000000000000000000021cad78a32e15c14ea735bafdb45f3755880f2a18db9)
+                 -- each proof walked from the file's sha256 to the block's merkle root and
+                    compared against the chain, 14 December 2026; the anchored proofs replaced the
+                    pending ones on the release and were re-pinned
+
 Bitcoin-v0.1.4   all four assets      block 961652   2026-08-09 00:16:42 UTC
 Bitcoin-v0.1.5   all FIVE assets      block 961885   2026-08-10 14:28:15 UTC
                  (five, not four: SHA256SUMS.slhdsa, the post-quantum counter-signature,
@@ -258,6 +265,16 @@ independently arrive at.
 
 | release | file | CID |
 |---|---|---|
+| Bitcoin-v0.1.6 | `bitcoin-0.1.6.tar.gz` | `QmPunzKLYjycQ3Y5kscicqJLuJEMA6vHgqfUn81fGK61Pt` |
+|  | `bitcoin-0.1.6.tar.gz.asc` | `QmeUogJZLmNcXsjk5f9PcKGL3fqhwhXsnTLd8f6hx82xra` |
+|  | `SHA256SUMS` | `QmdZnsvjpkpyEdYj1966jkBMZBqTJh4FapGg4YtWc6D6cZ` |
+|  | `SHA256SUMS.asc` | `QmZuiw19ardKwA4T1wU1wJsbgp5FSbBHNnkYCKDYaKeaay` |
+|  | `SHA256SUMS.slhdsa` | `QmRgdoMUBhNQnDyjvPttq9rBV1Sh8vG2r3KCv5HFJC3irs` |
+|  | `bitcoin-0.1.6.tar.gz.ots` (anchored) | `QmdXAUmhpUwMhpcNGHr97LpfyhSFrZ9ocezSoxvfzZrKa1` |
+|  | `bitcoin-0.1.6.tar.gz.asc.ots` (anchored) | `QmRSD573wmVL5FHrDVWB6XfoXbsDtrmTeQKejoERFBbLrH` |
+|  | `SHA256SUMS.ots` (anchored) | `QmavVkdCLkyg1FEWZuQBxo1o72CW54Swx3piXr5FCf9ib7` |
+|  | `SHA256SUMS.asc.ots` (anchored) | `QmTr6hhBG4DyYXpoV8Kmmr5pGeAKwDfom7a78W9uv8frnK` |
+|  | `SHA256SUMS.slhdsa.ots` (anchored) | `QmTacuXMhjAitUoEnBopb6NV2Uquv5GQx6RYNGLj5JVx2Z` |
 | Bitcoin-v0.1.5 | `bitcoin-0.1.5.tar.gz` | `Qmf3gedtsL5oaWXaWLwWqjNNjxC2qwDNGguWT6y1CwoPAu` |
 |  | `bitcoin-0.1.5.tar.gz.asc` | `QmeoomwgPrJ1zdrY81wfZuxFUfuvcXMRb1afQvh1tgXT2D` |
 |  | `SHA256SUMS` | `QmdguWZuoNEkmxSN5CLZhXJZWg7FsxFxf5u9Qy8rNTSYUW` |
