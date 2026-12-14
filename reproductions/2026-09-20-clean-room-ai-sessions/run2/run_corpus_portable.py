@@ -16,6 +16,27 @@ EXPECTED_EXCEPTIONS = Counter([
 ])
 
 
+def check_evalscript_exceptions() -> bool:
+    # The archived replay compares results but treats every exception as a script failure.
+    corpus = run_corpus.load("evalscript.json")
+    completed = True
+    for vector in corpus["vectors"]:
+        script = bytes.fromhex(vector["script_hex"])
+        for mode, params in (("JAN09-B", run_corpus.PB), ("JAN09", run_corpus.P1)):
+            try:
+                run_corpus.V.eval_script(script, [], params, checker=None)
+            except run_corpus.V.ScriptError:
+                continue
+            except Exception as error:
+                print(
+                    f"Unexpected ERROR: evalscript / {mode} / {vector['label']}: {error!r}",
+                    file=sys.stderr,
+                )
+                completed = False
+
+    return completed
+
+
 def check_block_details() -> bool:
     corpus = run_corpus.load("blocks.json")
     pow_limit = int(corpus["pow_limit_nbits"], 16)
@@ -68,6 +89,7 @@ def main() -> int:
     run_corpus.VEC = Path(__file__).resolve().parents[3] / "derivatives" / "vectors"
     run_corpus.results.clear()
     run_corpus.main()
+    evalscript_completed = check_evalscript_exceptions()
     block_details_match = check_block_details()
 
     actual = Counter(
@@ -78,7 +100,7 @@ def main() -> int:
         if ok is not True
     )
     if actual == EXPECTED_EXCEPTIONS:
-        return 0 if block_details_match else 1
+        return 0 if evalscript_completed and block_details_match else 1
 
     for kind, cases in (
         ("Unexpected", actual - EXPECTED_EXCEPTIONS),
