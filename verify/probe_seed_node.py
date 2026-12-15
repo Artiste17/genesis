@@ -139,8 +139,12 @@ def local_chain():
     return os.path.relpath(path, root), chain, len(blocks) - len(chain)
 
 
-def compare(advertised):
-    """Is the seed on OUR chain, and how far ahead or behind?"""
+def compare(advertised, complete=True):
+    """Is the seed on OUR chain, and how far ahead or behind?
+
+    `complete` is False when the inventory walk did not reach a confirmed tip: the shared heights
+    are still compared, but "behind" and "level" cannot be judged from a lower bound.
+    """
     rel, ours, off_chain = local_chain()
     if not ours:
         print("  (no local capture found to compare against)")
@@ -166,11 +170,84 @@ def compare(advertised):
         for i in range(len(shared), len(advertised)):
             print("      height %-3d %s" % (i + 1, advertised[i]))
         print("    => the VM kept mining after the snapshot. Expected; capture again to catch up.")
+    elif not complete:
+        print("    seed height NOT MEASURED (walk incomplete) -- ahead/behind not judged")
     elif len(advertised) < len(shared):
         print("    seed is BEHIND by %d block(s) — it has not received our newest blocks"
               % (len(shared) - len(advertised)))
     else:
         print("    seed is EXACTLY level with our capture")
+
+
+PAGE_WAIT = 15      # seconds of silence that end the wait for one page
+MAX_PAGES = 10000   # 2,000 hashes a page covers 20 million blocks
+
+
+def block_invs(body):
+    """The MSG_BLOCK hashes of an `inv` payload, in internal byte order."""
+    if body[0] < 0xfd:
+        n, off = body[0], 1
+    elif body[0] == 0xfd:
+        n, off = struct.unpack("<H", body[1:3])[0], 3
+    else:
+        n, off = struct.unpack("<I", body[1:5])[0], 5
+    return [body[off + i * 36 + 4: off + i * 36 + 36]
+            for i in range(n) if struct.unpack("<I", body[off + i * 36: off + i * 36 + 4])[0] == 2]
+
+
+def peer_still_answers(sock, h):
+    """POSITIVE CONTROL for the tip signal: does the peer return a block we already hold?
+
+    The seed sends nothing when it has no blocks to offer, so silence is its only tip signal --
+    and a stalled peer is silent too. A block we already have costs nothing and cannot change the
+    count; getting it back proves the peer was answering when it stayed silent. A late `inv`
+    instead means the page was slow, not absent, so the walk was cut short.
+    """
+    sock.sendall(msg("getdata", varint(1) + struct.pack("<I", 2) + h))
+    try:
+        for _ in range(16):
+            cmd, body = read_message(sock)
+            if cmd is None or cmd == "BAD-MAGIC" or cmd == "inv":
+                return False
+            if cmd == "block" and hashlib.sha256(hashlib.sha256(body[:80]).digest()).digest() == h:
+                return True
+    except socket.timeout:
+        return False
+    return False
+
+
+def walk(sock):
+    """getblocks from genesis, then from the last hash of each page, until the seed has nothing new.
+
+    Returns (hashes, complete, pages). ⛔ Until 14 Dec 2026 this script read ONE inv and printed
+    it as "heights 1-N". A seed answers one getblocks with at most 2,000 hashes (the original
+    client sends at most 500), so from height 2,001 on the probe reported 2,000 whatever the seed
+    held -- on 14 Dec it printed "heights 1-2000" while the seed was at 2,020. `complete` is True
+    only when the seed answered with nothing new, or fell silent and then proved it was still
+    answering; otherwise the count is a lower bound.
+    """
+    hashes, seen, pages = [], set(), 0
+    locator = GENESIS
+    sock.settimeout(PAGE_WAIT)
+    for _ in range(MAX_PAGES):
+        sock.sendall(msg("getblocks", struct.pack("<i", 209) + varint(1) + locator + b"\x00" * 32))
+        try:
+            while True:
+                cmd, body = read_message(sock)
+                if cmd is None or cmd == "BAD-MAGIC":
+                    return hashes, False, pages
+                if cmd == "inv" and block_invs(body):     # a relayed tx inv is not an answer
+                    break
+        except socket.timeout:
+            return hashes, bool(hashes) and peer_still_answers(sock, hashes[-1]), pages
+        pages += 1
+        page = [h for h in block_invs(body) if h not in seen]
+        if not page:
+            return hashes, True, pages
+        seen.update(page)
+        hashes += page
+        locator = page[-1]
+    return hashes, False, pages
 
 
 def main():
@@ -202,30 +279,31 @@ def main():
                   % (v, svc, time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(t))))
             got_version = True
             s.sendall(msg("verack", b""))
-            # ask for the inventory from genesis forward
-            loc = struct.pack("<i", 209) + varint(1) + GENESIS + b"\x00" * 32
-            s.sendall(msg("getblocks", loc))
-        if cmd == "inv":
-            n = body[0] if body[0] < 0xfd else struct.unpack("<H", body[1:3])[0]
-            off = 1 if body[0] < 0xfd else 3
-            blocks = [body[off + i * 36 + 4: off + i * 36 + 36][::-1].hex()
-                      for i in range(n) if struct.unpack("<I", body[off + i * 36: off + i * 36 + 4])[0] == 2]
-            print()
-            print("  INVENTORY: %d block hashes advertised (heights 1-%d)"
-                  % (len(blocks), len(blocks)))
-            s.close()
-            compare(blocks)
-            return 0
+            break
+    if not got_version:
+        s.close()
+        print("  no version reply within 30 s")
+        return 1
+
+    hashes, complete, pages = walk(s)
     s.close()
-    if got_version:
+    if not pages:
         print()
         print("  handshake OK, no inv returned.")
         print("  ⚠ That is evidence about THIS SCRIPT'S getblocks encoding, NOT about the seed:")
         print("    the seed answered on the correct magic with a valid version message, so it is")
         print("    live and on this network. Height simply was not obtained.")
         return 0
-    print("  no version reply within 30 s")
-    return 1
+    blocks = [h[::-1].hex() for h in hashes]
+    print()
+    print("  INVENTORY: %d block hashes advertised over %d page(s) (heights 1-%d)"
+          % (len(blocks), pages, len(blocks)))
+    if not complete:
+        print("  ⚠ The walk did not reach a confirmed tip, so %d is a LOWER BOUND, not the seed's"
+              % len(blocks))
+        print("    height. Only heights 1-%d are compared below." % len(blocks))
+    compare(blocks, complete)
+    return 0
 
 
 if __name__ == "__main__":

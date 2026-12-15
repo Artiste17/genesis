@@ -1,0 +1,22 @@
+﻿{
+    "run":  "2026-12-14-blk2020onward",
+    "node":  "bitcoin-node-1",
+    "phase":  "post",
+    "captured_utc":  "2026-12-14T17:25:56.9442338Z",
+    "vm_hostname":  "BITCOIN-NODE-1",
+    "binding_method":  "live-process-image",
+    "process":  {
+                    "pid":  2880,
+                    "executable_path":  "C:\\bitcoin\\bitcoin-0.1.3\\bitcoin.exe",
+                    "command_line":  "\"C:\\bitcoin\\bitcoin-0.1.3\\bitcoin.exe\"",
+                    "create_time":  "2026-12-14T15:45:08.1548700Z"
+                },
+    "sha256":  {
+                   "bitcoin.exe":  "c3f15fc5b7bd80f4d08fe5ff356256214734eb1a3e4a7c953c9e8fc8453d2c7d",
+                   "libeay32.dll":  null,
+                   "mingwm10.dll":  null
+               },
+    "bitcoin_exe_matches_oracle":  true,
+    "oracle_sha256":  "c3f15fc5b7bd80f4d08fe5ff356256214734eb1a3e4a7c953c9e8fc8453d2c7d",
+    "data_dir":  "C:\\Users\\vboxuser\\AppData\\Roaming\\Bitcoin"
+}

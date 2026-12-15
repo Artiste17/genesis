@@ -79,7 +79,11 @@ jobs:
           set -e
           if [ "$rc" = 2 ]; then
             title="Bitcoin (2026) reached height 2016: seal the retarget findings set"
-            if [ -z "$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number')" ]; then
+            # The height is reached once, so the issue is filed once: look in every state. Until
+            # 15 December 2026 this looked at open issues only, and the first scheduled run after
+            # #8 was closed filed #9 with the same text. (The stall watch above stays open-only on
+            # purpose: a chain can stall again after a fix.)
+            if [ -z "$(gh issue list --repo "$GITHUB_REPOSITORY" --state all --search "\"$title\" in:title" --json number --jq '.[0].number')" ]; then
               gh issue create --repo "$GITHUB_REPOSITORY" --title "$title"                 --body "The scheduled status probe read the chain at or past height 2016. WHY-THE-CHAIN-CONTINUES.md states what this height is for; CONSENSUS_BEHAVIORS.md states the expected retarget result at difficulty 1. Seal the findings set (raw block bytes, the measured interval series across the window) at the standard of the other sets, within days. Opened by the status workflow; not money."
             fi
           fi
