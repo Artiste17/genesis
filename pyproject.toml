@@ -5,7 +5,7 @@
 # exists so the environment can be installed with one command rather than pieced together by hand:
 #
 #     python -m venv .venv && . .venv/bin/activate
-#     pip install -e ".[test]"          # cryptography + pytest (add ".[test,accel]" for the fast verifier)
+#     python -m pip install -e ".[test,refs]"
 #     python scripts/reproduce.py --rust
 #
 # The Rust node additionally needs a stable Rust toolchain (`cargo`); the optional `--cpp` differentials
