@@ -14,6 +14,7 @@ on:
     paths:
       - "derivatives/**"
       - "scripts/**"
+      - "tests/**"
       - ".github/workflows/tests.yml"
       - "FINDINGS-REGISTER.md"
       - "CONSTITUTION-REGISTER.md"
@@ -46,6 +47,9 @@ jobs:
 
       - name: Reproduce the whole lab (Python suites + Rust cargo test)
         run: python scripts/reproduce.py --rust
+
+      - name: Repository tests (tests/; reproduce.py does not collect them)
+        run: python -m pytest -q tests
 
   # A focused, required gate: re-run only the checks behind the reconstruction's findings, under the
   # faithful profiles, cross-implemented in BOTH Rust and the C++/OpenSSL port. Fails hard if a requested
