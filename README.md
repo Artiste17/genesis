@@ -79,8 +79,10 @@ drift.
 the reproducer's artifact step finds the regenerated matrix differs from the committed one and **fails**,
 which is the honest result (an earlier reproducer rewrote the files and reported a pass; an outside run
 found it, 20 September 2026). The Rust node needs a stable Rust toolchain (`cargo`); the optional C++ port
-differentials need `g++` and the OpenSSL headers. Install the pinned Python environment in one step with
-`python -m venv .venv && pip install -e ".[test,refs]"` (see `pyproject.toml`).
+differentials need `g++` and the OpenSSL headers. Create a virtual environment, activate it, and install into it
+with `python -m venv .venv && . .venv/bin/activate && python -m pip install -e ".[test,refs]"` (on Windows,
+activate with `.venv\Scripts\activate`; the dependencies are listed in `pyproject.toml`). Run the commands below
+in that activated environment.
 
 ```bash
 python scripts/reproduce.py                    # every Python suite + regenerated artifacts compared to the committed bytes
