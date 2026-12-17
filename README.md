@@ -33,11 +33,13 @@ work, with its access and its label; what each found is corrected, dated, under 
 ## Quick start
 
 ```bash
-./scripts/fetch-artifacts.sh          # pull the 2 canonical v0.1.0 archives (Nakamoto Institute CDN)
 python scripts/verify-artifacts.py    # hash-check against manifests/EXPECTED_CHECKSUMS.json
 ```
 
-Archives land in `artifacts/jan09/` and are not edited. Since 20 September 2026 the two archives are committed there
+The checkout includes the registered archives. If an archive is missing, run
+`make fetch` to download it from the Nakamoto Institute CDN, then verify it.
+
+The January archives live in `artifacts/jan09/` and are not edited. Since 20 September 2026 the two archives are committed there
 (5 MB, MIT-licensed by their author), so the base every `JAN09-SOURCE` claim rests on is reachable from this
 repository and not only from a third party's host; the verifier checks them, before anything reads them, against the
 digests their custodians published (the Nakamoto Institute's catalogue and a 2012 recovery thread), which tie the
