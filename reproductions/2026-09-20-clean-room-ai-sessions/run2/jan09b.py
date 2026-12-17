@@ -1043,8 +1043,6 @@ def eval_script(script, stack, params, checker=None, altstack=None):
                 return False
     except ScriptError:
         return False
-    except IndexError:
-        return False
 
     if exec_stack:
         return False
@@ -1333,7 +1331,7 @@ class Chain:
             if not ok:
                 self.utxo = snapshot
                 del self.index[idx.hash]
-                return ("reject", "ConnectBlock", why)
+                return ("reject", "ConnectBlock", why or "AddToBlockIndex() : ConnectBlock failed")
             self.tip = idx
             return ("accept", "ConnectBlock", "ProcessBlock: ACCEPTED")
         ok, why = self.reorganize(idx)
@@ -1413,7 +1411,8 @@ class Chain:
                 self.utxo[(txid, n)] = (o.value, o.script_pubkey, height, False)
         cb = idx.blk.txs[0]
         if cb.value_out(wrap=not params.MONEY_RANGE) > block_subsidy(height, params) + fees:
-            return False, "ConnectBlock() : coinbase pays too much"
+            # main.cpp:953 fails silently. The caller supplies the diagnostic.
+            return False, None
         txid = cb.txid()
         for n, o in enumerate(cb.vout):
             self.utxo[(txid, n)] = (o.value, o.script_pubkey, height, True)

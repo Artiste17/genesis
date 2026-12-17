@@ -8,6 +8,7 @@ Two modes:
 
 import json
 import os
+from collections import Counter
 from pathlib import Path
 import sys
 
@@ -18,11 +19,11 @@ VEC = Path(__file__).resolve().parents[3] / "derivatives" / "vectors"
 PB = V.Params(V.JAN09B)
 P1 = V.Params(V.JAN09)
 
-results = {}   # suite -> mode -> list of (label, ok, detail)
+results = {}   # suite -> mode -> list of (label, ok, detail, comparison)
 
 
-def record(suite, mode, label, ok, detail=""):
-    results.setdefault(suite, {}).setdefault(mode, []).append((label, ok, detail))
+def record(suite, mode, label, ok, detail="", comparison=None):
+    results.setdefault(suite, {}).setdefault(mode, []).append((label, ok, detail, comparison))
 
 
 def load(name):
@@ -119,7 +120,7 @@ def run_evalscript():
             stack = []
             try:
                 ok = V.eval_script(script, stack, params, checker=None)
-            except Exception as e:
+            except V.ScriptError:
                 ok = False
                 stack = []
             top = stack[-1].hex() if (ok and stack) else None
@@ -128,7 +129,8 @@ def run_evalscript():
             got = (ok, valid, top, depth)
             want = (v["ok"], v["valid"], v["top_hex"], v["stack_depth"])
             record("evalscript", mode, v["label"], got == want,
-                   "" if got == want else "got=%r want=%r" % (got, want))
+                   "" if got == want else "got=%r want=%r" % (got, want),
+                   comparison=(got, want))
 
 
 # --------------------------------------------------------------- checksig ---
@@ -140,10 +142,7 @@ def run_checksig():
         spk = bytes.fromhex(v["script_pubkey_hex"])
         for mode, params, col in (("JAN09-B", PB, "expected_strict_der"),
                                   ("JAN09", P1, "expected_binary")):
-            try:
-                got = V.verify_signature(ssig, spk, tx, v["n_in"], params)
-            except Exception as e:
-                got = "ERROR:%s" % e
+            got = V.verify_signature(ssig, spk, tx, v["n_in"], params)
             want = v[col]
             if want is None:
                 record("checksig", mode, v["label"], None,
@@ -169,17 +168,32 @@ def run_blocks():
             tip_h = chain.tip.height if chain.tip else None
             after_ok = (tip_h == v["after"]["tip_height"]
                         and len(chain.utxo) == v["after"]["utxo_count"])
-            ok = (verdict == v["expect"]) and after_ok
+            ok = (verdict == v["expect"] and stage == v["stage"]
+                  and reason == v["reason"] and after_ok)
             detail = ""
             if not ok:
-                detail = ("verdict=%s want=%s stage=%s want=%s tip=%s/%s utxo=%d/%d"
-                          % (verdict, v["expect"], stage, v["stage"], tip_h,
+                detail = ("verdict=%s want=%s stage=%r want=%r reason=%r want=%r "
+                          "tip=%s/%s utxo=%d/%d"
+                          % (verdict, v["expect"], stage, v["stage"],
+                             reason, v["reason"], tip_h,
                              v["after"]["tip_height"], len(chain.utxo),
                              v["after"]["utxo_count"]))
             record("blocks", mode, v["label"], ok, detail)
 
 
+# Pin the actual failure as well as the label so a different failure cannot pass.
+EXPECTED = Counter([
+    ("evalscript", "JAN09-B", "bignum_add", False,
+     ((False, False, None, None), (True, True, "01", 1))),
+    *(("checksig", "JAN09", label, None, None) for label in (
+        "der_trailing_byte", "der_long_form_length",
+        "der_r_extra_leading_zero", "der_negative_r",
+    )),
+])
+
+
 def main():
+    results.clear()
     run_headers()
     run_merkle()
     run_retarget()
@@ -194,19 +208,27 @@ def main():
                   "evalscript", "checksig", "blocks"):
         for mode in ("JAN09-B", "JAN09"):
             rs = results.get(suite, {}).get(mode, [])
-            agree = sum(1 for _, ok, _ in rs if ok is True)
-            differ = sum(1 for _, ok, _ in rs if ok is False)
-            na = sum(1 for _, ok, _ in rs if ok is None)
+            agree = sum(1 for _, ok, _, _ in rs if ok is True)
+            differ = sum(1 for _, ok, _, _ in rs if ok is False)
+            na = sum(1 for _, ok, _, _ in rs if ok is None)
             print("%-18s %-9s %6d %6d %6d %6d" % (suite, mode, len(rs), agree, differ, na))
     print()
     print("=== disagreements and unresolvable vectors ===")
+    observed = Counter()
     for suite, modes in results.items():
         for mode, rs in modes.items():
-            for label, ok, detail in rs:
+            for label, ok, detail, comparison in rs:
                 if ok is not True:
+                    observed[suite, mode, label, ok, comparison] += 1
                     tag = "DIFFER" if ok is False else "N/A   "
                     print("%s %-14s %-9s %-34s %s" % (tag, suite, mode, label, detail))
 
+    for key in (observed - EXPECTED).elements():
+        print("Unexpected result:", *key[:3], file=sys.stderr)
+    for key in (EXPECTED - observed).elements():
+        print("Missing expected exception:", *key[:3], file=sys.stderr)
+    return int(observed != EXPECTED)
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

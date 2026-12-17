@@ -135,8 +135,8 @@ probes = {
         "304402204a8277828b15acab46a86ab4aa7fd733e8eb48d3fc79583ac8ee77764937b191"
         "0220075139151d7b2b5d4ad4c7b6d042dbda33fdfb7bcc962cf742450d45319e8f1301"),
 }
-import json
-cs = json.load(open("/home/claude/genesis/derivatives/vectors/checksig.json"))
+from run_corpus import load
+cs = load("checksig.json")
 for v in cs["vectors"]:
     if v["label"].startswith("der_"):
         probes[v["label"]] = bytes.fromhex(v["script_sig_hex"])[1:]
