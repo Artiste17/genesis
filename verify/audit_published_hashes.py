@@ -10,7 +10,7 @@ What it does:
   3. for hashes with no matching local artifact, reports them as UNVERIFIED-HERE so they can be
      eyeballed rather than silently trusted
   4. flags NEAR-MISSES: a published hash differing from a real artifact's hash by one digit or
-     sharing a long prefix may be a typo or a stale paste
+     sharing a long prefix after leading zeros may be a typo or a stale paste
 
 Usage:  python audit_published_hashes.py <doc-dir> [<doc-dir> ...] --artifacts <dir> [<dir> ...]
 Exit code 1 if any near-miss is found.
@@ -89,8 +89,11 @@ print(f"  no local artifact to check against : {len(unknown)}")
 near = []
 for h in unknown:
     for r in real:
-        shared = len(os.path.commonprefix([h, r]))
-        position = shared + 1
+        prefix = os.path.commonprefix([h, r])
+        # Leading zeros are proof-of-work, not resemblance: a block or ground txid and a ground-hashed
+        # file share them by construction. Count only what is shared after the zeros.
+        shared = len(prefix.lstrip("0"))
+        position = len(prefix) + 1
         # The prefix ends at the first differing digit; compare everything after it.
         single_digit = h[position:] == r[position:]
         if shared >= 8 or single_digit:
