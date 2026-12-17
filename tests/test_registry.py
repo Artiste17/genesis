@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 
@@ -32,11 +33,15 @@ def test_all_artifact_urls_use_https():
     data = json.loads((ROOT / "manifests" / "EXPECTED_CHECKSUMS.json").read_text())
     assert all(a["url"].startswith("https://") for a in data["artifacts"])
 
-import subprocess
-
-
 def test_provenance_manifest_matches():
-    # the published hash manifest must match the files beside it, or it is a hash nobody checks
-    r = subprocess.run(["sha256sum", "-c", "../manifests/PROVENANCE_SHA256SUMS"], cwd=ROOT / "provenance",
-                       capture_output=True, text=True)
-    assert r.returncode == 0, r.stdout + r.stderr
+    manifest = ROOT / "manifests" / "PROVENANCE_SHA256SUMS"
+    entries = manifest.read_text(encoding="utf-8").splitlines()
+    assert entries, "The provenance checksum manifest is empty"
+
+    for entry in entries:
+        expected, _, mode_and_path = entry.partition(" ")
+        # sha256sum uses an asterisk for binary mode and a space for text mode.
+        assert mode_and_path[:1] in ("*", " ") and len(mode_and_path) > 1, entry
+        filename = mode_and_path[1:]
+        actual = hashlib.sha256((ROOT / "provenance" / filename).read_bytes()).hexdigest()
+        assert actual == expected.lower(), f"SHA-256 mismatch for {filename}"
