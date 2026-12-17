@@ -25,6 +25,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import os
 import platform
 import re
 import shutil
@@ -750,7 +751,14 @@ def main() -> int:
         harnesses = [("bn_opcode_differential", port / "run.sh"),               # BN/opcode vectors
                      ("sighash_incl_anyonecanpay", port / "run_sighash.sh"),     # SignatureHash + ANYONECANPAY
                      ("checksig_checkmultisig_e2e", port / "run_checksig.sh")]   # end-to-end secp256k1
-        if not bash or not all(s.exists() for _, s in harnesses):
+        compiler = os.environ.get("GXX") or "g++"
+        gxx = shutil.which(compiler)
+        if not gxx:
+            print(f"  [FAIL] C++ compiler unavailable: {compiler} (set GXX or PATH)")
+            results.append(False)
+            skipped_requested += 1
+            backends["cpp"] = {"requested": True, "ran": False}
+        elif not bash or not all(s.exists() for _, s in harnesses):
             print("  [FAIL] port: bash/scripts unavailable (--cpp requested)"); results.append(False); skipped_requested += 1
             backends["cpp"] = {"requested": True, "ran": False}
         else:
@@ -761,7 +769,6 @@ def main() -> int:
                 results.append(ok); all_cpp = all_cpp and ok
                 m = re.search(r"\bon (\d+)\b", tail) or re.search(r"\b(\d+)\s+PASS\b", tail)  # count exercised
                 runs[name] = {"passed": ok, "result": tail, "count": int(m.group(1)) if m else None}
-            gxx = shutil.which("g++") or "/c/msys64/mingw64/bin/g++"
             gver = (subprocess.run([gxx, "--version"], capture_output=True, text=True).stdout.splitlines() or [""])[0]
             backends["cpp"] = {"requested": True, "ran": True, "passed": all_cpp, "g++": gver,
                                "cpp_toolchain": _cpp_toolchain(gxx), "harnesses": runs}

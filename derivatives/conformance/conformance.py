@@ -94,7 +94,8 @@ def profile(chain: str, opcode: str) -> str:
 # ---- optional independent cross-check of a chain's profile (BTC has a lib) ----
 _OPENSSL = [r"C:\msys64\mingw64\bin\libcrypto-3-x64.dll",
             r"C:\Program Files\OpenSSL-Win64\bin\libcrypto-3-x64.dll"]
-if ctypes.util.find_library("ssl") is None and ctypes.util.find_library("crypto") is None:
+if (sys.platform == "win32" and ctypes.util.find_library("ssl") is None
+        and ctypes.util.find_library("crypto") is None):
     _hit = next((p for p in _OPENSSL if pathlib.Path(p).exists()), None)
     if _hit:
         _o = ctypes.util.find_library

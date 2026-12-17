@@ -12,10 +12,12 @@
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC="$HERE/../../extracted/bitcoin/src"
-OUT="$HERE/build"; mkdir -p "$OUT"
-GXX="${GXX:-}"
-[ -z "$GXX" ] && [ -x /c/msys64/mingw64/bin/g++.exe ] && export PATH="/c/msys64/mingw64/bin:$PATH"
 GXX="${GXX:-g++}"
+if ! command -v "$GXX" >/dev/null 2>&1; then
+  echo "!! C++ compiler unavailable: $GXX (set GXX or PATH)" >&2
+  exit 2
+fi
+OUT="$HERE/build"; mkdir -p "$OUT"
 STD="-std=gnu++11 -w -DOPENSSL_SUPPRESS_DEPRECATED"
 rc=0
 
@@ -53,7 +55,8 @@ probe() { # $1 label  $2 "headers"  $3 expect-substring-in-error ("" => expect C
   local lbl="$1" hdrs="$2" want="$3" f="$OUT/probe_${1}.cpp"
   { echo '#include "compat/prelude.h"'; for h in $hdrs; do echo "#include \"$h\""; done
     echo 'int main(){return 0;}'; } > "$f"
-  if "$GXX" $STD -I"$HERE" -I"$HERE/compat" -I"$SRC" -c "$f" -o "$f.o" 2>"$f.err"; then
+  # Match English diagnostics with ASCII quotes regardless of the host locale.
+  if LC_ALL=C "$GXX" $STD -I"$HERE" -I"$HERE/compat" -I"$SRC" -c "$f" -o "$f.o" 2>"$f.err"; then
     if [ -z "$want" ]; then echo "   COMPILES: $lbl"; else
       echo "!! $lbl compiled but a period-lock was expected ($want)"; rc=1; fi
   else

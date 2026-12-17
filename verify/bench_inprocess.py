@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import ctypes
+import ctypes.util
 import glob
 import hashlib
 import json
@@ -33,6 +34,7 @@ import shutil
 import statistics
 import subprocess
 import sys
+import sysconfig
 import time
 from ctypes import POINTER, byref, c_char_p, c_int, c_size_t, c_ubyte, c_void_p
 
@@ -66,14 +68,25 @@ def find_libcrypto(explicit=None):
     cands = []
     if explicit:
         cands.append(explicit)
-    exe = __import__("shutil").which("openssl")
-    if exe:
-        cands += sorted(glob.glob(os.path.join(os.path.dirname(exe), "libcrypto*.dll")))
-    for pat in (r"C:\Program Files\Git\mingw64\bin\libcrypto*.dll",
-                r"C:\msys64\mingw64\bin\libcrypto*.dll",
-                "/usr/lib/x86_64-linux-gnu/libcrypto.so.3", "/usr/lib64/libcrypto.so.3",
-                "/usr/local/lib/libcrypto.so.3", "/opt/homebrew/lib/libcrypto.3.dylib"):
-        cands += sorted(glob.glob(pat))
+    if sys.platform == "win32":
+        exe = shutil.which("openssl")
+        if exe:
+            cands += sorted(glob.glob(os.path.join(os.path.dirname(exe), "libcrypto*.dll")))
+        for pat in (r"C:\Program Files\Git\mingw64\bin\libcrypto*.dll",
+                    r"C:\msys64\mingw64\bin\libcrypto*.dll"):
+            cands += sorted(glob.glob(pat))
+    elif sys.platform.startswith("linux"):
+        # Prefer an absolute path so the report can hash the actual library.
+        multiarch = sysconfig.get_config_var("MULTIARCH")
+        if multiarch:
+            cands.extend(os.path.join(root, multiarch, "libcrypto.so.3")
+                         for root in ("/usr/lib", "/lib"))
+        cands.extend(("/usr/lib64/libcrypto.so.3", "/usr/local/lib/libcrypto.so.3"))
+    elif sys.platform == "darwin":
+        cands.extend(("/opt/homebrew/lib/libcrypto.3.dylib", "/usr/local/lib/libcrypto.3.dylib"))
+    system_lib = ctypes.util.find_library("crypto")
+    if system_lib:
+        cands.append(system_lib)
     seen, out = set(), []
     for c in cands:
         if c in seen:
