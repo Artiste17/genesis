@@ -132,3 +132,15 @@ class PdfComparisonTests(unittest.TestCase):
 
         self.run_script("pdf_text_deep.py", sample, "--out", output)
         self.assertEqual(output.read_text(encoding="utf-8"), "XAX")
+
+    def test_deep_text_drops_control_codes_from_unmapped_fonts(self):
+        sample = self.root / "control-codes.pdf"
+        output = self.root / "control-codes.txt"
+        sample.write_bytes(b"%PDF-1.5\n" + b"".join([
+            pdf_object(1, b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"),
+            pdf_object(2, b"<< /Font << /F1 1 0 R >> >>"),
+            pdf_object(3, flate_stream(b"BT /F1 12 Tf <41004209431F447F45> Tj (\\000F\\351) Tj ET")),
+        ]) + b"%%EOF\n")
+
+        self.run_script("pdf_text_deep.py", sample, "--out", output)
+        self.assertEqual(output.read_text(encoding="utf-8"), "AB\tCDEF\u00e9")
