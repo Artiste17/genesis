@@ -35,9 +35,13 @@ def test_all_artifact_urls_use_https():
 
 def test_provenance_manifest_matches():
     manifest = ROOT / "manifests" / "PROVENANCE_SHA256SUMS"
-    entries = manifest.read_text(encoding="utf-8").splitlines()
+    raw = manifest.read_bytes()
+    # sha256sum -c reads a CR as part of the filename, so a CRLF manifest fails for anyone checking it.
+    assert b"\r" not in raw, "The provenance checksum manifest must use LF line endings"
+    entries = raw.decode("utf-8").splitlines()
     assert entries, "The provenance checksum manifest is empty"
 
+    listed = set()
     for entry in entries:
         expected, _, mode_and_path = entry.partition(" ")
         # sha256sum uses an asterisk for binary mode and a space for text mode.
@@ -45,3 +49,8 @@ def test_provenance_manifest_matches():
         filename = mode_and_path[1:]
         actual = hashlib.sha256((ROOT / "provenance" / filename).read_bytes()).hexdigest()
         assert actual == expected.lower(), f"SHA-256 mismatch for {filename}"
+        listed.add(filename)
+
+    # Every provenance file is covered, so a file added without a hash cannot pass unnoticed.
+    present = {path.name for path in (ROOT / "provenance").iterdir() if path.is_file()}
+    assert listed == present, f"not in the manifest: {sorted(present - listed)}"
