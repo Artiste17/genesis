@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import ctypes.util
 import json
+import os
 import pathlib
 import sys
 
@@ -92,13 +93,35 @@ def profile(chain: str, opcode: str) -> str:
     return "?"
 
 # ---- optional independent cross-check of a chain's profile (BTC has a lib) ----
-_OPENSSL = [r"C:\msys64\mingw64\bin\libcrypto-3-x64.dll",
-            r"C:\Program Files\OpenSSL-Win64\bin\libcrypto-3-x64.dll"]
-if ctypes.util.find_library("ssl") is None and ctypes.util.find_library("crypto") is None:
-    _hit = next((p for p in _OPENSSL if pathlib.Path(p).exists()), None)
-    if _hit:
-        _o = ctypes.util.find_library
-        ctypes.util.find_library = lambda n: _hit if n in ("ssl", "crypto", "libeay32", "ssleay32") else _o(n)
+def _find_windows_libcrypto(directories=None) -> str | None:
+    """Find a libcrypto DLL where common Windows Python/toolchains install it."""
+    if directories is None:
+        program_files = pathlib.Path(os.environ.get("ProgramFiles", r"C:\Program Files"))
+        directories = (
+            pathlib.Path(sys.base_prefix) / "DLLs",
+            program_files / "Git" / "mingw64" / "bin",
+            pathlib.Path(r"C:\msys64\mingw64\bin"),
+            program_files / "OpenSSL-Win64" / "bin",
+        )
+    for directory in directories:
+        for candidate in sorted(pathlib.Path(directory).glob("libcrypto*.dll")):
+            if candidate.is_file():
+                return str(candidate)
+    return None
+
+
+_original_find_library = ctypes.util.find_library
+_libcrypto_fallback = None
+if sys.platform == "win32" and _original_find_library("crypto") is None:
+    _libcrypto_fallback = _find_windows_libcrypto()
+    if _libcrypto_fallback:
+        def _find_library(name):
+            if name in ("ssl", "crypto", "libeay32", "ssleay32"):
+                return _libcrypto_fallback
+            return _original_find_library(name)
+
+        ctypes.util.find_library = _find_library
+
 BTC_LIB = None
 try:
     from bitcoin.core import script as _bs
@@ -106,6 +129,8 @@ try:
     BTC_LIB = _bs
 except Exception:
     BTC_LIB = None
+finally:
+    ctypes.util.find_library = _original_find_library
 
 _BTC_OPS = {  # equivalent script for python-bitcoinlib EvalScript
     "OP_CAT": [b"\x11", b"\x22"], "OP_SUBSTR": ["b:abcdef", 1, 3], "OP_LEFT": ["b:abcdef", 2],
