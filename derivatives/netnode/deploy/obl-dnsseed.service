@@ -1,4 +1,4 @@
-# The concrete crawling DNS seed unit as deployed (see dnsseed/ACTIVATION.md).  NOT money.
+# Example crawling DNS seed unit with placeholder addresses (see dnsseed/ACTIVATION.md).  NOT money.
 #
 # Binds the node's PUBLIC IPv4 and IPv6 addresses on :53 (systemd-resolved keeps the 127.0.0.53 stub,
 # so the public addresses' port 53 is free). Crawls both anchors on jan09x, verifies each is a

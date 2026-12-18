@@ -10,6 +10,8 @@
 # Verified on WSL Ubuntu 24.04 with the mingw i686 cross-toolchain:
 #   sudo apt-get install -y gcc-mingw-w64-i686 g++-mingw-w64-i686 make perl
 # Needs the R0-verified archive extracted at ../../extracted/. NOT money.
+# JOBS=N sets OpenSSL make parallelism. BUILD_ONLY=1 skips both Windows tests
+# after linking (default on ARM64). BUILD_ONLY=0 retains the WSL/Wine behaviour.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -22,12 +24,27 @@ OSSL_SHA=ecd0c6ffb493dd06707d38b14bb4d8c2288bb7033735606569d8f90f89669d16   # op
 OSSL_URL="https://www.openssl.org/source/old/1.0.2/openssl-$OSSL_VER.tar.gz"
 
 echo "== period build (i686 + OpenSSL $OSSL_VER) =="
-command -v "$GXX" >/dev/null || { echo "!! missing $GXX -- sudo apt-get install -y gcc-mingw-w64-i686 g++-mingw-w64-i686"; exit 2; }
+NP="${JOBS:-1}"
+case "$(uname -m)" in
+  aarch64|arm64) BUILD_ONLY="${BUILD_ONLY:-1}" ;;
+  *) BUILD_ONLY="${BUILD_ONLY:-0}" ;;
+esac
+[[ "$BUILD_ONLY" == 0 || "$BUILD_ONLY" == 1 ]] || { echo "!! BUILD_ONLY must be 0 or 1" >&2; exit 2; }
+[[ "$NP" =~ ^[1-9][0-9]*$ ]] || { echo "!! JOBS must be a positive integer" >&2; exit 2; }
+missing=()
+for tool in "$GXX" "$XPREFIX-gcc" "$XPREFIX-ar" "$XPREFIX-ranlib" make perl tar sha256sum; do
+  command -v "$tool" >/dev/null || missing+=("$tool")
+done
+command -v wget >/dev/null || command -v curl >/dev/null || missing+=("wget or curl")
+if (( ${#missing[@]} )); then
+  printf '!! missing build prerequisite: %s\n' "${missing[@]}" >&2
+  exit 2
+fi
 [ -d "$SRC" ] || { echo "!! extract the R0-verified bitcoin-0.1.0 archive at extracted/ first"; exit 2; }
 echo "toolchain: $($GXX -dumpmachine), $($GXX --version | head -1)"
 mkdir -p "$WORK"; cd "$WORK"
 
-echo; echo "-- [1/4] OpenSSL $OSSL_VER (last public-BIGNUM release), verified + cross-built --"
+echo; echo "-- [1/5] OpenSSL $OSSL_VER (last public-BIGNUM release), verified + cross-built --"
 if [ ! -f "openssl-$OSSL_VER.tar.gz" ]; then
   wget -q "$OSSL_URL" || curl -fsSLO "$OSSL_URL"
 fi
@@ -38,7 +55,7 @@ if [ ! -f "$OSSL/libcrypto.a" ]; then
   ( cd "$OSSL"
     ./Configure mingw no-shared no-asm no-dso --cross-compile-prefix="$XPREFIX-" >/dev/null
     make links >/dev/null 2>&1 || true
-    make build_crypto >/dev/null 2>&1 )
+    make -j"$NP" build_crypto >/dev/null 2>&1 )
 fi
 [ -f "$OSSL/libcrypto.a" ] && echo "   libcrypto.a: $(stat -c%s "$OSSL/libcrypto.a") bytes" || { echo "!! OpenSSL build failed"; exit 1; }
 
@@ -73,6 +90,10 @@ $GXX $STD -I"$SB" $INC "$SB/script.cpp" "$HERE/script_exec_test.cpp" -L"$OSSL" $
   -o "$WORK/script_exec_test.exe"
 echo "   built: $WORK/script_exec_test.exe ($(stat -c%s "$WORK/script_exec_test.exe") bytes)"
 
+if [[ "$BUILD_ONLY" == 1 ]]; then
+  echo "-- [5/5] BUILD_ONLY=1: Windows tests built, execution skipped --"
+  exit 0
+fi
 echo; echo "-- [5/5] run them --"
 for exe in "$WORK/period_exec_test.exe" "$WORK/script_exec_test.exe"; do
   echo "   >> $(basename "$exe")"

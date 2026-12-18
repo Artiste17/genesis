@@ -3,7 +3,7 @@
 # Delegate your seed hostname to this host with an NS record, then:
 #   sudoedit /etc/systemd/system/xseed.service   # set ZONE + a known seed node
 #   sudo systemctl enable --now xseed
-# Binding UDP :53 needs privileges/capabilities; a high port behind the NS delegation also works.
+# Binding UDP :53 needs privileges/capabilities; forward UDP 53 to 5354 if using the high port.
 
 [Unit]
 Description=Experimental X-chain DNS seed (NOT money)

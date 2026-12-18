@@ -40,14 +40,73 @@ node falls back to the faithful verifier with identical results. Swap `jan09x`�
 
 > The `xnode` image on GHCR is public; `docker pull` needs no login.
 
-## systemd
+## systemd on a Raspberry Pi
 
-- **[`xnode.service`](xnode.service)** — a persistent node. Copy the `derivatives/` tree to
-  `/opt/obl/derivatives`, set `ADVERTISE_IP` to your reachable IP, `systemctl enable --now xnode`.
-  Add `--mine --wallet` to earn/keep coins and `--rpc 127.0.0.1:18332` for local control.
-- **[`obl-dnsseed.service`](obl-dnsseed.service)** — the concrete **crawling DNS seed** as deployed
-  (bind the public IP on `:53`; `ufw allow 53/udp`). See [`../../dnsseed/ACTIVATION.md`](../../dnsseed/ACTIVATION.md)
-  for the delegation records. **[`xseed.service`](xseed.service)** is the generic template.
+[obl-jan09x-pi.service](obl-jan09x-pi.service) is a **user unit for a new installation**.
+It listens on loopback TCP 18090 and connects to one configured JAN09-X peer.
+It does not enable mining, wallet, RPC or public advertisement. If another node
+already uses this port, leave the existing unit in place. Never point two
+processes at the same data directory.
+
+Keep the following under your home directory on local storage (preferably NVMe).
+The systemd user manager expands `%h` to that directory.
+
+| Path below %h | Purpose |
+| --- | --- |
+| `.local/share/obl-genesis/runtime/` | A reviewed copy of `derivatives/` and `inventory/` from the same commit |
+| `.local/share/obl-genesis/venv/bin/python` | Python with the project dependencies, including cryptography |
+| `.local/share/obl-genesis/pi-jan09x/` | Dedicated writable state for this unit only |
+| `.config/obl-genesis/pi.env` | One line `JAN09X_PEER=HOST:18009` with HOST replaced by your chosen JAN09-X peer |
+
+From the repository root, validate without starting a node or contacting peers.
+The temporary copy also avoids executable permission bits on exFAT.
+
+```bash
+tmp=$(mktemp -d)
+install -m 0644 derivatives/netnode/deploy/obl-jan09x-pi.service "$tmp/"
+systemd-analyze --user verify "$tmp/obl-jan09x-pi.service"
+python3 -B scripts/check_pi_runtime.py --ref HEAD
+```
+
+The Python check compares file bytes in both staged trees with Git objects
+at the selected commit. It ignores untracked Python bytecode under `__pycache__`,
+reports extra files separately and exits nonzero for any difference or error.
+It excludes uncommitted edits, file modes, the virtual environment and chain
+state. Use `--runtime PATH` for another staging root. A match does not establish
+which revision a running process loaded. Review differences before deployment.
+
+For a new installation only, after validating paths and the peer, install the
+unit with mode 0644 under `~/.config/systemd/user/`, reload the user manager
+with `systemctl --user daemon-reload` and use
+`systemctl --user enable --now obl-jan09x-pi.service`. Check the account's
+linger setting if the service must run without an interactive login.
+
+## VPS and DNS system units
+
+These templates use the system manager and distinct installation layouts.
+Replace all example addresses, zones and peer endpoints before deployment.
+
+| Unit | Working directory and Python | Network and state |
+| --- | --- | --- |
+| [xnode.service](xnode.service) | `/opt/obl/derivatives`, `/usr/bin/python3` | JAN09-X TCP 18009 on all IPv4 interfaces. Set ADVERTISE_IP. StateDirectory manages `/var/lib/xnode`. |
+| [xseed.service](xseed.service) | `/opt/obl/derivatives`, `/usr/bin/python3` | Set ZONE and KNOWN_NODE. Listens on UDP 5354. |
+| [obl-dnsseed.service](obl-dnsseed.service) | `/opt/genesis/derivatives`, `/opt/genesis/.venv/bin/python` | Example dual-stack DNS deployment on UDP 53. Replace both listen addresses, seed peers and zone. |
+
+Ensure the chosen interpreter has the dependencies and the service account can
+read the working tree. The first two units use DynamicUser. The dual-stack
+example has no User directive and runs as root under the system manager by
+default. Review privileges and port conflicts before installation.
+
+NS delegation does not specify a custom port. To expose the UDP 5354 template
+to normal DNS clients, provide forwarding from UDP 53 or configure a permitted
+bind on 53. Verify the public addresses and delegation as described in
+[dnsseed/ACTIVATION.md](../../dnsseed/ACTIVATION.md).
+
+[provision.sh](../../bitcoin/deploy/provision.sh) targets a fresh Ubuntu VPS
+for the separate experimental bitcoin chain on TCP 18026. It can replace or
+hard-reset `/opt/obl`, change firewall rules and restart bitcoin-node. Its state
+is in `/var/lib/bitcoin-node`. Do not run it over an existing X-chain installation
+or use it to configure the Pi user unit.
 
 ## The honest part
 

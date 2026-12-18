@@ -16,14 +16,16 @@
 #
 # Needs the R0-verified archive extracted at ../../extracted/. NOT money. This rebuilds the client
 # FROM SOURCE; the released bitcoin.exe (sha256 fbcac071...) remains the JAN09-EXECUTED oracle.
+# Linux ARM64: provide current config.sub/config.guess (Debian: autotools-dev).
+# JOBS=N limits parallel make jobs. This script only builds the Windows GUI.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Defaults to the R0-verified January 2009 tree. Override SRC to build a derived chain from the
 # same period toolchain (e.g. derivatives/bitcoin/src, produced by bitcoin/make_chain.py).
 SRC="${SRC:-$HERE/../../extracted/bitcoin/src}"
-W="${WORK:-$HOME/obl-period}"; mkdir -p "$W"
-X=i686-w64-mingw32; GXX="$X-g++"; NP="$(nproc)"
+W="${WORK:-$HOME/obl-period}"
+X=i686-w64-mingw32; GXX="$X-g++"
 
 # Satoshi's src/makefile takes BUILD=debug|release and DEFAULTS TO DEBUG:
 #   ifneq "$(BUILD)" "debug" / ifneq "$(BUILD)" "release" / BUILD=debug
@@ -64,9 +66,49 @@ case "$BUILD" in debug|release) ;; *) BUILD=debug ;; esac
 if [ "$BUILD" = debug ]; then DEBUGFLAGS="-D__WXDEBUG__"; WXDBG="--enable-debug"
 else DEBUGFLAGS=""; WXDBG="--disable-debug"; fi
 echo "== BUILD=$BUILD (DEBUGFLAGS='${DEBUGFLAGS:-none}') =="
-command -v "$GXX" >/dev/null || { echo "!! install: sudo apt-get install -y gcc-mingw-w64-i686 g++-mingw-w64-i686"; exit 2; }
+NP="${JOBS:-$(nproc)}"
+[[ "$NP" =~ ^[1-9][0-9]*$ ]] || { echo "!! JOBS must be a positive integer" >&2; exit 2; }
+missing=()
+for tool in "$GXX" "$X-gcc" "$X-ar" "$X-ranlib" "$X-windres" "$X-objdump" curl gcc make perl tar sha256sum; do
+  command -v "$tool" >/dev/null || missing+=("$tool")
+done
+if command -v gcc >/dev/null; then
+  BUILD_TRIPLET="$(gcc -dumpmachine)"
+  # Preserve the canonical triplet used by the Ubuntu x86_64 reference build.
+  case "$BUILD_TRIPLET" in
+    x86_64-linux-gnu) BUILD_TRIPLET=x86_64-pc-linux-gnu ;;
+    aarch64-*|arm64-*)
+      AUX_DIR="${AUTOTOOLS_DIR:-/usr/share/misc}"
+      for helper in config.sub config.guess; do
+        [[ -r "$AUX_DIR/$helper" ]] || missing+=("$AUX_DIR/$helper (autotools-dev)")
+      done
+      if [[ -r "$AUX_DIR/config.sub" ]] && ! sh "$AUX_DIR/config.sub" "$BUILD_TRIPLET" >/dev/null 2>&1; then
+        missing+=("config.sub supporting $BUILD_TRIPLET")
+      fi ;;
+  esac
+fi
+if (( ${#missing[@]} )); then
+  printf '!! missing build prerequisite: %s\n' "${missing[@]}" >&2
+  exit 2
+fi
 [ -d "$SRC" ] || { echo "!! extract the R0-verified bitcoin-0.1.0 archive at extracted/ first"; exit 2; }
 
+# Only refresh obsolete helpers in unpacked dependency trees, never in SRC.
+prepare_helpers() {
+  case "$BUILD_TRIPLET" in aarch64-*|arm64-*) ;; *) return 0 ;; esac
+  local sub dir
+  while IFS= read -r -d '' sub; do
+    dir=${sub%/*}
+    if ! sh "$sub" "$BUILD_TRIPLET" >/dev/null 2>&1; then
+      install -m 755 "$AUX_DIR/config.sub" "$sub"
+    fi
+    if ! sh "$dir/config.guess" 2>/dev/null | grep -Eq '^(aarch64|arm64)-'; then
+      install -m 755 "$AUX_DIR/config.guess" "$dir/config.guess"
+    fi
+  done < <(find "$1" -name config.sub -type f -print0)
+}
+
+mkdir -p "$W"
 get() { # url  file  sha256
   [ -f "$W/$2" ] || curl -fSL --max-time 300 -o "$W/$2" "$1"
   echo "$3  $W/$2" | sha256sum -c - >/dev/null || { echo "!! sha256 mismatch: $2"; exit 1; }
@@ -80,7 +122,7 @@ get "https://www.openssl.org/source/old/1.0.2/openssl-1.0.2u.tar.gz" openssl-1.0
 OSSL="$W/openssl-1.0.2u"; [ -d "$OSSL" ] || tar xzf "$W/openssl-1.0.2u.tar.gz" -C "$W"
 if [ ! -f "$OSSL/libcrypto.a" ]; then ( cd "$OSSL"
   ./Configure mingw no-shared no-asm no-dso --cross-compile-prefix="$X-" >/dev/null
-  make links >/dev/null 2>&1 || true; make build_crypto >/dev/null 2>&1 ); fi
+  make links >/dev/null 2>&1 || true; make -j"${JOBS:-1}" build_crypto >/dev/null 2>&1 ); fi
 echo "   libcrypto.a OK"
 
 echo "-- [2/5] wxWidgets 2.8.12 (built in its native C++98 dialect) --"
@@ -94,8 +136,11 @@ grep -q obl-direct-fix "$WX/include/wx/filefn.h" || sed -i "1i // obl-direct-fix
 # also what Satoshi linked: -I"/wxWidgets/lib/vc_lib/mswd" is the DEBUG setup directory, and
 # their LIBS read -l wxmsw28$(D)_core with D=d.
 WXB="$WX/bld-$BUILD"
-if [ ! -f "$WXB/lib/libwx_base-2.8-$X.a" ]; then mkdir -p "$WXB"; ( cd "$WXB"
-  ../configure --host=$X --build=x86_64-pc-linux-gnu --disable-shared --disable-unicode $WXDBG     --without-opengl --disable-mediactrl CXXFLAGS="-std=gnu++98 -include direct.h -w" CFLAGS="-std=gnu89 -w" >/dev/null 2>&1
+if [ ! -f "$WXB/lib/libwx_base-2.8-$X.a" ]; then
+  prepare_helpers "$WX"
+  mkdir -p "$WXB"
+  ( cd "$WXB"
+  ../configure --host=$X --build="$BUILD_TRIPLET" --disable-shared --disable-unicode $WXDBG     --without-opengl --disable-mediactrl CXXFLAGS="-std=gnu++98 -include direct.h -w" CFLAGS="-std=gnu89 -w" >/dev/null 2>&1
   make -j"$NP" >/dev/null 2>&1 ); fi
 echo "   $(ls "$WXB"/lib/libwx*.a 2>/dev/null | wc -l) wx libs OK ($BUILD)"
 
@@ -105,8 +150,10 @@ get "https://download.oracle.com/berkeley-db/db-4.8.30.NC.tar.gz" db-4.8.30.NC.t
 BDB="$W/db-4.8.30.NC"; if [ ! -d "$BDB" ]; then tar xzf "$W/db-4.8.30.NC.tar.gz" -C "$W"
   sed -i "s/__atomic_compare_exchange\b/__db_atomic_compare_exchange/g" "$BDB/dbinc/atomic.h"
   sed -i "s/\batomic_init\b/__db_atomic_init/g" "$BDB/dbinc/atomic.h" "$BDB"/mp/mp_*.c; fi
-if [ ! -f "$BDB/build_unix/libdb_cxx-4.8.a" ]; then ( cd "$BDB/build_unix"
-  CC=$X-gcc CXX=$X-g++ ../dist/configure --host=$X --enable-mingw --enable-cxx \
+if [ ! -f "$BDB/build_unix/libdb_cxx-4.8.a" ]; then
+  prepare_helpers "$BDB"
+  ( cd "$BDB/build_unix"
+  CC=$X-gcc CXX=$X-g++ ../dist/configure --host=$X --build="$BUILD_TRIPLET" --enable-mingw --enable-cxx \
     --disable-replication --disable-shared CFLAGS="-w -std=gnu89" CXXFLAGS="-w -std=gnu++98" >/dev/null 2>&1
   make -j"$NP" libdb_cxx-4.8.a >/dev/null 2>&1 ); fi
 echo "   libdb_cxx-4.8.a OK"

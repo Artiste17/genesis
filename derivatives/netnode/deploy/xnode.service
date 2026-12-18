@@ -1,6 +1,6 @@
 # systemd unit for an experimental X-chain node.  NOT money.
 #
-#   sudo cp derivatives/ -r /opt/obl            # the derivatives tree lives at /opt/obl/derivatives
+#   sudo mkdir -p /opt/obl && sudo cp -r derivatives /opt/obl/  # fresh installation only
 #   sudoedit /etc/systemd/system/xnode.service  # paste this; set ADVERTISE_IP + chain/port
 #   sudo systemctl enable --now xnode
 #

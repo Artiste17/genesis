@@ -1,0 +1,19 @@
+# User unit for a new Pi installation. See DEPLOY.md before enabling.
+[Unit]
+Description=Genesis JAN09-X research node (Pi, loopback only)
+ConditionPathExists=%h/.config/obl-genesis/pi.env
+
+[Service]
+Type=exec
+WorkingDirectory=%h/.local/share/obl-genesis/runtime/derivatives
+EnvironmentFile=%h/.config/obl-genesis/pi.env
+ExecStart=%h/.local/share/obl-genesis/venv/bin/python -B -m netnode --chain jan09x \
+    --datadir %h/.local/share/obl-genesis/pi-jan09x \
+    --listen 127.0.0.1:18090 --connect ${JAN09X_PEER}
+Restart=on-failure
+RestartSec=15s
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target
