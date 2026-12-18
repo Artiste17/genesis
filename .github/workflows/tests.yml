@@ -29,13 +29,15 @@ jobs:
   reproduce:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, pinned 2026-12-18
+        with:
+          toolchain: stable
 
       - name: Install Python dependencies
         # `refs` = the two reference implementations the descendant matrix executes against; without
@@ -57,11 +59,13 @@ jobs:
   claims:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, pinned 2026-12-18
+        with:
+          toolchain: stable
       - name: Install dependencies (Python + OpenSSL headers for the C++/OpenSSL port)
         run: |
           pip install --quiet cryptography pytest
@@ -77,13 +81,13 @@ jobs:
       run:
         shell: "msys2 {0}"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       # Install every dependency via pacman (the MSYS2-native path). `pip install cryptography`
       # is NOT usable here: MINGW64 CPython has no prebuilt cryptography wheel, so pip falls back
       # to a from-source build (maturin/Rust) that fails — and MSYS2's Python is PEP 668
       # externally-managed anyway. The pacman `python-cryptography`/`python-pytest` packages are
       # prebuilt against this exact MINGW64 toolchain, which is the whole point of the job.
-      - uses: msys2/setup-msys2@v2
+      - uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
         with:
           msystem: MINGW64
           # git + diffutils are MSYS base packages the reproduction needs inside the msys2 shell:
@@ -104,8 +108,8 @@ jobs:
   register:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
       - name: Check the findings register and every ID reference
