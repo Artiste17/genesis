@@ -4,10 +4,13 @@ BTC/LTC/DOGE via python-bitcoinlib (they share Bitcoin Core's engine), BSV via
 bitcoinx, and BCH/XEC execution-bounded (restored ops confirmed by bitcoinx, disabled
 ops by python-bitcoinlib — no standalone BCH interpreter exists)."""
 
+from pathlib import Path
+
 import pytest
 
 from conformance import (BSV_LIB, BTC_LIB, DESCENDANTS, _CORE_LINEAGE, _cell_ref,
-                         _method, bsv_execute, btc_execute, profile, v01_baseline)
+                         _find_windows_libcrypto, _method, bsv_execute, btc_execute,
+                         profile, v01_baseline)
 from evalscript_model import num
 
 BROAD = ["OP_CAT", "OP_SUBSTR", "OP_LEFT", "OP_RIGHT", "OP_INVERT", "OP_AND", "OP_OR",
@@ -15,6 +18,24 @@ BROAD = ["OP_CAT", "OP_SUBSTR", "OP_LEFT", "OP_RIGHT", "OP_INVERT", "OP_AND", "O
 KEPT = ["OP_ADD", "OP_EQUAL", "OP_SHA256"]
 _EXPECT = {"preserved": "execute", "restored": "execute",
            "disabled": "disabled", "→OP_SPLIT": "→OP_SPLIT"}
+
+
+def test_windows_libcrypto_fallback_prefers_first_directory(tmp_path):
+    python_dlls = tmp_path / "Python312" / "DLLs"
+    git_bin = tmp_path / "Git" / "mingw64" / "bin"
+    python_dlls.mkdir(parents=True)
+    git_bin.mkdir(parents=True)
+    python_libcrypto = python_dlls / "libcrypto-3.dll"
+    python_libcrypto.write_bytes(b"python")
+    (git_bin / "libcrypto-3-x64.dll").write_bytes(b"git")
+
+    found = _find_windows_libcrypto((python_dlls, git_bin))
+
+    assert Path(found) == python_libcrypto
+
+
+def test_windows_libcrypto_fallback_returns_none_without_a_dll(tmp_path):
+    assert _find_windows_libcrypto((tmp_path,)) is None
 
 
 def test_baseline_and_six_descendants():
