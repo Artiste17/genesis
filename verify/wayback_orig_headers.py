@@ -77,7 +77,7 @@ if pairs is KNOWN:
     mirror_date = datetime(2009, 3, 24, 17, 50, 18, tzinfo=timezone.utc)
     try:
         dates = [parsedate_to_datetime(value) for value in observed_dates]
-    except ValueError:
+    except (TypeError, ValueError):
         dates = []
     if dates != [pdf_date, mirror_date, mirror_date, mirror_date]:
         print("\n  Wayback headers did not reproduce all four expected original Last-Modified dates.")
