@@ -28,7 +28,7 @@ sha256        b1674191a88ec5cdd733e4240a81803105dc412d6c6708d53ab94fc248f4f553
 
 As *"the file bitcoin.org has served since at least 2010"*, the provenance is solid.
 
-### bitcoin.org's own server confirms the file's creation time, to the second
+### The file's creation time and bitcoin.org's file time match, to the second
 
 The Internet Archive replays the **original server's** response headers when a capture is fetched
 with the `id_` modifier. For the 2010-07-04 capture of `bitcoin.org/bitcoin.pdf`:
@@ -38,8 +38,8 @@ X-Archive-Orig-Last-Modified:   Tue, 24 Mar 2009 17:33:15 GMT
 X-Archive-Orig-Content-Length:  184292
 ```
 
-`Last-Modified` on a static file is its **mtime on the serving host's filesystem** — written by
-bitcoin.org's web server, not by the author and not by the Archive.
+`Last-Modified` on a static file is its **mtime on the serving host's filesystem**, as that host
+reported it; the Archive records it and does not set it.
 
 ```
 the PDF's own /CreationDate   D:20090324113315-06'00'  =  2009-03-24 17:33:15 UTC
@@ -47,12 +47,12 @@ bitcoin.org's filesystem                                  2009-03-24 17:33:15 GM
 SourceForge mirrors (x3)                                  2009-03-24 17:50:18 GMT   +17 minutes
 ```
 
-**A self-asserted creation date, confirmed by a server the author did not run.** The seventeen-minute
-offset to the mirror network is what create-then-upload-then-propagate looks like.
+The PDF's own creation date and bitcoin.org's file time match to the second; the three SourceForge
+mirrors report one time, seventeen minutes later.
 
 Reproduce with `verify/wayback_orig_headers.py`. *Limits: `Last-Modified` reflects the mtime as of
 the capture, so it dates the bytes served rather than necessarily first publication; not every host
-sends it.*
+sends it; and an upload that keeps file times carries the uploader's mtime to the server.*
 
 ### And a third class agrees: the High Court's own control copy
 
@@ -73,8 +73,7 @@ functions. The file's own metadata reads:
    /CreationDate(D:20090324113315-06'00') >>
 ```
 
-So the canonical file's identity now rests on three independent classes agreeing on the same bytes
-and the same instant:
+So three records bear on the canonical file:
 
 | class | source | value |
 |---|---|---|
@@ -82,8 +81,7 @@ and the same instant:
 | server-recorded | `X-Archive-Orig-Last-Modified`, bitcoin.org | `Tue, 24 Mar 2009 17:33:15 GMT` |
 | adjudicated | the judgment (¶320), on the court's control copy | same stamp, and hash-identical to the archived capture |
 
-A self-claim, a web server the author did not run, and a finding in a public judgment. **On the
-canonical file there is nothing further to establish.**
+All three name the same bytes; the first two name the same instant, to the second.
 
 ### It is also in the block chain — the strongest anchor it has
 
