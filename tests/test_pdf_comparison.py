@@ -55,6 +55,7 @@ class PdfComparisonTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         return result.stdout
+
     def test_basic_text_preserves_flate_stream_bytes_and_utf16_mappings(self):
         content = b"BT /F1 12 Tf [<01020304>] TJ ET"
         # With an LF separator, this CR is the last compressed byte.
@@ -79,7 +80,6 @@ class PdfComparisonTests(unittest.TestCase):
 
                 self.run_script("pdf_text.py", sample, output)
                 self.assertEqual(output.read_text(encoding="utf-8"), expected)
-
 
     def test_structure_keeps_pdfs_with_the_same_basename(self):
         first = Path("draft") / "bitcoin.pdf"
