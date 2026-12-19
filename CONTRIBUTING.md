@@ -13,12 +13,20 @@ disclosure can be public.
 
 ## Development setup and tests
 
-- **Python node:** Python 3.10+ with `cryptography` (optional `bitcoinx` enables the accelerated
-  verifier). From `derivatives/`: `python -m pytest netnode/ p2p/`.
-- **Rust node:** `cd derivatives/validator-rs && cargo test`.
-- **Whole lab:** `python scripts/reproduce.py` runs the Python suites, the conformance surface, and the
-  artifact regeneration; add `--rust` to also run the Rust `cargo test` suite. A change should keep
-  `python scripts/reproduce.py --rust` green.
+From the repository root, create and activate a Python 3.10+ virtual environment. Install the test
+and reference dependencies in that environment. [Setup instructions](README.md#reproduce-the-executable-reconstruction)
+
+```bash
+python -m pip install -e ".[test,refs]"
+```
+
+- **Python node and P2P:** Run `python -m pytest -q` from `derivatives/netnode/` and again from
+  `derivatives/p2p/`. Each suite runs with its own local imports.
+- **Rust node:** Install the stable Rust toolchain, then run `cargo test` from
+  `derivatives/validator-rs/`.
+- **Whole lab:** From the repository root, `python scripts/reproduce.py` runs the Python suites, the
+  conformance surface, and the artifact regeneration. Add `--rust` to run the Rust suite as well.
+  A change should keep `python scripts/reproduce.py --rust` green.
 
 ## Pull requests
 
