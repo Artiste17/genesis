@@ -271,10 +271,14 @@ be produced by editing a file. Run `verify/pdf_structure.py` on both:
 | linearized | no | **no** |
 | object streams `/ObjStm` (PDF 1.5+) | 0 | **0** |
 | xref streams `/XRef` (PDF 1.5+) | 0 | **0** |
-| `/ID[0] == /ID[1]` | **yes — not re-saved** | **yes — not re-saved** |
+| `/ID[0] == /ID[1]` | **yes** | **yes** |
 | XMP metadata | no | **no** |
 | embedded subset fonts | 7 | **7** |
 | pages | 9 | **8** |
+
+Equal identifiers fit a file that was not updated after it was first written. PDF 32000-1
+§14.4 has a writer set both identifiers to the same value when it first writes a file, and an
+update changes the second.
 
 And the fonts are not merely the same set — they are the **same seven faces, with the same six-letter
 subset prefixes, in the same embedding order**:
