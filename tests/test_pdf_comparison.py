@@ -81,6 +81,21 @@ class PdfComparisonTests(unittest.TestCase):
                 self.run_script("pdf_text.py", sample, output)
                 self.assertEqual(output.read_text(encoding="utf-8"), expected)
 
+    def test_structure_reports_the_latest_file_id_pair(self):
+        prefix = b"%PDF-1.5\n"
+        initial = prefix + b"trailer << /ID [<abcd><abcd>] >>\n%%EOF\n"
+        files = {
+            "initial.pdf": initial,
+            "updated.pdf": initial + b"trailer << /Prev 9 /ID [<abcd><abce>] >>\n%%EOF\n",
+            "hex-case.pdf": prefix + b"trailer << /ID [<abcd><ABCD>] >>\n%%EOF\n",
+            "no-id.pdf": prefix + b"trailer << /Size 1 >>\n%%EOF\n",
+        }
+        for name, data in files.items():
+            (self.root / name).write_bytes(data)
+
+        output = self.run_script("pdf_structure.py", *files)
+        self.assertRegex(output, r"(?m)^\s*ID\[0\]==ID\[1\][ \t]+yes[ \t]+no[ \t]+yes[ \t]+absent$")
+
     def test_structure_keeps_pdfs_with_the_same_basename(self):
         first = Path("draft") / "bitcoin.pdf"
         second = Path("canonical") / "bitcoin.pdf"
