@@ -15,6 +15,7 @@ on:
       - "derivatives/**"
       - "scripts/**"
       - "tests/**"
+      - "verify/**"
       - ".github/workflows/tests.yml"
       - "FINDINGS-REGISTER.md"
       - "CONSTITUTION-REGISTER.md"
