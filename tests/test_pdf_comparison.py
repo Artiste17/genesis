@@ -94,6 +94,25 @@ class PdfComparisonTests(unittest.TestCase):
         self.assertRegex(output, r"(?m)^\s*version\s+%PDF-1\.5\s+%PDF-1\.5$")
         self.assertIn("identical font set AND order across all inputs: False", output)
 
+    def test_font_comparison_uses_the_declared_stream_length(self):
+        program = font_program(b"test")
+        length = str(len(program)).encode("ascii")
+        raw_stream = b"<< /Length " + length + b" /Length1 " + length + b" >>\nstream\n"
+        streams = (
+            ("lf.pdf", raw_stream + program + b"\nendstream"),
+            ("crlf.pdf", raw_stream + program + b"\r\nendstream"),
+            ("flate.pdf", flate_stream(program)),
+        )
+        for name, stream in streams:
+            (self.root / name).write_bytes(b"%PDF-1.5\n" + b"".join([
+                pdf_object(1, b"<< /BaseFont /ABCDEF+Body /FontDescriptor 2 0 R >>"),
+                pdf_object(2, b"<< /FontFile2 3 0 R >>"),
+                pdf_object(3, stream),
+            ]) + b"%%EOF\n")
+
+        output = self.run_script("pdf_fonts.py", *(name for name, _ in streams))
+        self.assertIn("byte-identical font programs: 1/1", output)
+
     def test_font_comparison_keeps_pdfs_with_the_same_basename(self):
         first = Path("draft") / "bitcoin.pdf"
         second = Path("canonical") / "bitcoin.pdf"
