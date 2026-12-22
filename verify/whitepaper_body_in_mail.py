@@ -24,10 +24,16 @@ MBOX = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "mbox")
 PDF = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "bitcoin.pdf")
 N = 8
 
-tmp = os.path.join(tempfile.gettempdir(), "wp_decoded.txt")
-subprocess.run([sys.executable, os.path.join(HERE, "pdf_text.py"), PDF, tmp],
-               capture_output=True, text=True)
-txt = open(tmp, encoding="utf-8").read()
+with tempfile.TemporaryDirectory(prefix="obl-whitepaper-") as work:
+    decoded = os.path.join(work, "decoded.txt")
+    result = subprocess.run(
+        [sys.executable, os.path.join(HERE, "pdf_text.py"), PDF, decoded],
+        stdout=subprocess.DEVNULL,
+    )
+    if result.returncode:
+        sys.exit(result.returncode)
+    with open(decoded, encoding="utf-8") as text:
+        txt = text.read()
 
 
 def norm(s):

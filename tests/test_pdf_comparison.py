@@ -1,3 +1,4 @@
+import os
 import struct
 import subprocess
 import sys
@@ -122,6 +123,42 @@ class PdfComparisonTests(unittest.TestCase):
 
                 self.run_script("pdf_text.py", sample, output)
                 self.assertEqual(output.read_text(encoding="utf-8"), expected)
+
+    def test_mail_comparisons_stop_if_the_current_pdf_cannot_be_read(self):
+        sample = self.root / "paper.pdf"
+        missing = self.root / "missing.pdf"
+        mbox = self.root / "mbox"
+        scratch = self.root / "scratch"
+        mbox.mkdir()
+        scratch.mkdir()
+        paper = b"a purely peer to peer version what happened while they were gone"
+        content = b"BT /F1 12 Tf <" + paper.hex().encode("ascii") + b"> Tj ET"
+        sample.write_bytes(b"%PDF-1.5\n" + b"".join([
+            pdf_object(1, b"<< /Type /Font /Subtype /Type1 /ToUnicode 3 0 R >>"),
+            pdf_object(2, b"<< /Font << /F1 1 0 R >> >>"),
+            pdf_object(3, flate_stream(b"1 beginbfrange\n<20> <7E> <0020>\nendbfrange")),
+            pdf_object(4, flate_stream(content)),
+        ]) + b"%%EOF\n")
+
+        temp = str(scratch)
+        env = dict(os.environ, TMPDIR=temp, TEMP=temp, TMP=temp)
+        for script in ("whitepaper_body_in_mail.py", "whitepaper_quoted_passages.py"):
+            with self.subTest(script=script):
+                command = [sys.executable, str(VERIFY / script), str(mbox)]
+                valid = subprocess.run(
+                    [*command, str(sample)], cwd=self.root, env=env,
+                    capture_output=True, encoding="utf-8", timeout=15,
+                )
+                self.assertEqual(valid.returncode, 0, valid.stdout + valid.stderr)
+
+                failed = subprocess.run(
+                    [*command, str(missing)], cwd=self.root, env=env,
+                    capture_output=True, encoding="utf-8", timeout=15,
+                )
+                self.assertNotEqual(failed.returncode, 0, failed.stdout)
+                self.assertIn("missing.pdf", failed.stderr)
+                self.assertEqual(failed.stdout, "")
+                self.assertEqual(list(scratch.iterdir()), [])
 
     def test_structure_reports_the_latest_file_id_pair(self):
         prefix = b"%PDF-1.5\n"
