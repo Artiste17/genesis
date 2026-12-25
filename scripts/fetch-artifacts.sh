@@ -41,4 +41,4 @@ fetch "https://cdn.nakamotoinstitute.org/code/bitcoin-0.1.3.rar" \
       "artifacts/v013/bitcoin-0.1.3.rar"
 
 echo
-echo "Artifacts acquired. Run: python scripts/verify-artifacts.py"
+echo "Artifacts acquired. Verify with python3 scripts/verify-artifacts.py"

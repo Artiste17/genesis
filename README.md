@@ -32,9 +32,13 @@ work, with its access and its label; what each found is corrected, dated, under 
 
 ## Quick start
 
+On Linux, macOS, or WSL, verify the archives against `manifests/EXPECTED_CHECKSUMS.json` from the repository root.
+
 ```bash
-python scripts/verify-artifacts.py    # hash-check against manifests/EXPECTED_CHECKSUMS.json
+python3 scripts/verify-artifacts.py
 ```
+
+In Windows PowerShell, run `python scripts/verify-artifacts.py` from the repository root.
 
 The checkout includes the registered archives. If an archive is missing, run
 `make fetch` to download it from the Nakamoto Institute CDN, then verify it.
