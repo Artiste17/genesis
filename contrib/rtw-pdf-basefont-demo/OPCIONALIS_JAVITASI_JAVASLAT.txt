@@ -1,0 +1,49 @@
+OPCIONÁLIS JAVÍTÁSI JAVASLAT | Original Bitcoin Laboratory
+PDF BaseFont névnormalizálás | v0.1 | 2026-12-25
+Státusz: demonstráció, nem beolvasztott javítás. Nincs GitHub- vagy PDF-módosítás.
+
+Forrás: parthod0x, Whitepaper #22, 2026-12-25:
+https://github.com/original-bitcoin-laboratory/bitcoin-whitepaper/pull/22
+Kapcsolódó: Genesis #43
+https://github.com/original-bitcoin-laboratory/genesis/pull/43
+Specifikáció: ISO 32000-1, 7.3.5 (Name Objects)
+https://udp.adobe.io/document-services/docs/assets/35e4369068f86065372c18787171a17e/PDF_ISO_32000-1.pdf
+
+Probléma: /A#2CB és /A,B ugyanaz a PDF név; jelenleg a két eszköz a
+nyers írásmódot eltérőként jelenítheti meg. Az azonosítás a dekódolt
+bájtokon történjen, ne kis-/nagybetűs Unicode szövegen.
+
+Érintett mindkét repóban:
+verify/pdf_structure.py és verify/pdf_fonts.py, font_name(raw).
+Az ellenőrzött blob-azonosítók:
+pdf_structure.py ddf8dd0a648bc962e7e21c3659c04af706135a37
+pdf_fonts.py     78cb322398213cfcc70cb8816afdfce493f93d19
+Teszt: Genesis tests/test_pdf_comparison.py;
+Whitepaper tests/test_local_verifiers.py.
+Meglévő alap: test_font_reports_distinguish_base_font_names_with_punctuation.
+
+Megoldási irány:
+1. A #HH alakokat egyszer, két hexadecimális számjegyből dekódoljuk.
+2. A bájtokat egyértelműen jelenítsük meg: a literális # és a határoló,
+   szóköz és nem nyomtatható bájt visszaescape-elhető #HH alakba.
+3. Ne normalizáljuk a kis-/nagybetűt, ne vágjuk le a ,Bold vagy ,Italic
+   részeket. Hibás escape vagy #00 esetén ne állítsunk hamis egyezést;
+   az integrált eszközben legyen egyértelmű diagnosztika / nem értékelhető.
+4. A két CLI-ben ugyanaz a szabály érvényesüljön. A fontnév egyezése
+   önmagában nem jelent azonos fontprogramot; annak bájtellenőrzése marad.
+5. Új teszt a fenti meglévő fixture mellett, először a régi CLI viselkedésével
+   igazoljuk a hibát, utána a javasolt javítással. Pozitív és negatív kontroll.
+6. Teljes meglévő tesztfuttatás mindkét repóban; az eredeti négy PDF-en
+   változatlan forrás-hash és dokumentált előtte/utána jelentés. Kizárólag
+   eszköz és teszt módosulhatna; az archívum és PDF-ek változatlanok.
+
+A csomag első, önálló demonstrációja a test_pdf_names.py; nincs külső
+függőség, hálózat, PDF-bemenet vagy repository-írás.
+Windows: kibontás után PowerShellben: py -3 .\test_pdf_names.py
+         vagy python .\test_pdf_names.py; a RUN_WINDOWS.ps1 opcionális indító.
+Linux:  kibontás után: sh RUN_LINUX.sh
+         vagy python3 test_pdf_names.py
+Mindkettő ugyanazt a 7 tesztet futtatja, hiba esetén nem nulla kilépési kóddal.
+Nem kell PowerShell biztonsági házirendet módosítani.
+Az önálló próba nem bizonyítja az upstream CLI-k integrált javítását.
+A repó módosítása, PR és a négy PDF-ellenőrzés külön későbbi döntés.
