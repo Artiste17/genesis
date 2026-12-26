@@ -3,8 +3,7 @@
 name: status
 
 on:
-  schedule:
-    - cron: "*/15 * * * *"      # every 15 minutes (best-effort; GitHub may delay/skip under load)
+  # Scheduled status publishing is disabled in this fork; manual dispatch remains available.
   workflow_dispatch:
 
 permissions:
