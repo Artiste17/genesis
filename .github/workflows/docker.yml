@@ -41,11 +41,17 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Normalize GHCR image name
+        id: image
+        shell: bash
+        run: |
+          printf 'name=ghcr.io/%s/xnode\n' "${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
       - name: Image tags/labels
         id: meta
         uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
         with:
-          images: ghcr.io/${{ github.repository_owner }}/xnode
+          images: ${{ steps.image.outputs.name }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=ref,event=tag
@@ -87,10 +93,10 @@ jobs:
           # ⚠️ Sign the DIGEST, never a tag. A tag is mutable and can be moved to other bytes
           #    later; the digest is the bytes. Signing `name:tag` would sign a name, not an image.
           DIGEST: ${{ steps.build.outputs.digest }}
-          TAGS: ${{ steps.meta.outputs.tags }}
+          IMAGE_NAME: ${{ steps.image.outputs.name }}
         run: |
           set -euo pipefail
-          image="ghcr.io/${GITHUB_REPOSITORY_OWNER}/xnode@${DIGEST}"
+          image="${IMAGE_NAME}@${DIGEST}"
           echo "signing ${image}"
           cosign sign --yes "${image}"
           echo "--- verifying what was just signed, so a broken signature fails the build ---"
@@ -104,6 +110,6 @@ jobs:
       - name: Attest build provenance
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
-          subject-name: ghcr.io/${{ github.repository_owner }}/xnode
+          subject-name: ${{ steps.image.outputs.name }}
           subject-digest: ${{ steps.build.outputs.digest }}
           push-to-registry: true
