@@ -30,7 +30,7 @@ THIS LABORATORY'S CHAIN (2026)
   is that it cannot.
 - Unqualified 2009 attributions inside the released packages are **Satoshi's own text,
   preserved byte-for-byte** under the MIT licence. They are not claims by this project.
-  Everything written here is dated 2026 and says so.
+  Everything written here is dated and says so.
 - **The 2026 chain is not money.** No premine of value, no token, no sale, no offer, no
   price, no value assigned in the coinbase. The coins are research artifacts.
 
