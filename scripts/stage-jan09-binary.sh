@@ -4,7 +4,7 @@
 # extracted tree and writes SHA-256s so hash-anchored bytes go into the VM.
 # It does NOT run anything. Requires `extracted/` (run fetch + verify + extract).
 set -euo pipefail
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(CDPATH= cd -- "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC="$ROOT/extracted/bitcoin"
 OUT="$ROOT/r3-stage"
 
